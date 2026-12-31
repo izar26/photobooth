@@ -1,9 +1,11 @@
 import { StrictMode } from 'react'
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
 import { App } from '../App'
 import { Studio } from './Studio'
+import * as device from './device'
+import { createShutter } from './shutter'
 
 function setup() {
   const track = Object.assign(new EventTarget(), {
@@ -24,6 +26,7 @@ function setup() {
 
 afterEach(() => {
   cleanup()
+  vi.useRealTimers()
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
 })
@@ -93,4 +96,77 @@ test('pilihan suara rana bertahan saat kembali dan memilih layout lagi', async (
   await user.click(screen.getByRole('button', { name: /8 pose/ }))
   expect(await screen.findByRole('button', { name: 'Suara rana', pressed: false })).toBeDefined()
   expect(fetch).toHaveBeenCalledOnce()
+})
+
+async function startSession(retake?: number) {
+  const { track } = setup()
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false }))
+  const shutter = createShutter()
+  const unlock = vi.spyOn(shutter, 'unlock').mockReturnValue(new Promise(() => {}))
+  const play = vi.spyOn(shutter, 'play')
+  const onShot = vi.fn()
+  const capture = vi.spyOn(device, 'capture').mockResolvedValue(new Blob(['foto']))
+  const { unmount } = render(<Studio id="sheet" retake={retake} shutter={shutter} onShot={onShot} />)
+  const start = await screen.findByRole('button', { name: retake === undefined ? 'Mulai foto' : 'Ulangi foto' })
+  vi.useFakeTimers()
+  fireEvent.click(start, { detail: 1 })
+  fireEvent.click(start, { detail: 2 })
+  return { track, play, unlock, capture, onShot, unmount }
+}
+
+test('Auto mengambil delapan foto tanpa menunggu audio dan menutup kamera', async () => {
+  const { track, play, unlock, capture, onShot } = await startSession()
+  expect(unlock).toHaveBeenCalledOnce()
+  await act(() => vi.advanceTimersByTimeAsync(6000))
+  expect(screen.getByText('Pose 3 dari 8')).toBeDefined()
+  await act(() => vi.advanceTimersByTimeAsync(18000))
+  expect(capture).toHaveBeenCalledTimes(8)
+  expect(onShot).toHaveBeenCalledTimes(8)
+  expect(play).toHaveBeenCalledTimes(8)
+  expect(track.stop).toHaveBeenCalledOnce()
+})
+
+test('foto ulang hanya satu hitungan, termasuk pada pose pertama', async () => {
+  const { track, play, onShot } = await startSession(0)
+  await act(() => vi.advanceTimersByTimeAsync(30000))
+  expect(onShot).toHaveBeenCalledOnce()
+  expect(play).toHaveBeenCalledOnce()
+  expect(track.stop).toHaveBeenCalledOnce()
+})
+
+test.each(['putus', 'keluar'])('kamera %s saat menyimpan membatalkan foto dan suara', async reason => {
+  const { track, play, onShot, capture, unmount } = await startSession()
+  let finish!: (blob: Blob) => void
+  capture.mockReturnValueOnce(new Promise(resolve => { finish = resolve }))
+  await act(() => vi.advanceTimersByTimeAsync(3000))
+  act(() => {
+    if (reason === 'putus') track.dispatchEvent(new Event('ended'))
+    else unmount()
+    finish(new Blob(['basi']))
+  })
+  await act(() => vi.advanceTimersByTimeAsync(30000))
+  expect(onShot).not.toHaveBeenCalled()
+  expect(play).not.toHaveBeenCalled()
+})
+
+test('jeda, ganti ke Manual dan lanjut lima detik dari dua pose terisi', async () => {
+  setup()
+  const onShot = vi.fn()
+  vi.spyOn(device, 'capture').mockResolvedValue(new Blob(['foto']))
+  render(<Studio id="strip" count={2} onShot={onShot} />)
+  const button = (name: string) => screen.getByRole('button', { name })
+  await screen.findByText('Mulai foto')
+  vi.useFakeTimers()
+  fireEvent.click(button('Mulai foto'))
+  await act(() => vi.advanceTimersByTimeAsync(2000))
+  fireEvent.click(button('Jeda'))
+  await act(() => vi.advanceTimersByTimeAsync(2000))
+  expect(onShot).not.toHaveBeenCalled()
+  fireEvent.click(button('Manual'))
+  fireEvent.click(button('5 dtk'))
+  fireEvent.click(button('Lanjut'))
+  await act(() => vi.advanceTimersByTimeAsync(4999))
+  expect(onShot).not.toHaveBeenCalled()
+  await act(() => vi.advanceTimersByTimeAsync(10000))
+  expect(onShot).toHaveBeenCalledOnce()
 })

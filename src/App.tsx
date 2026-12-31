@@ -140,10 +140,12 @@ export function App(): React.JSX.Element {
   const [choosing, setChoosing] = useState(false)
   const [layout, setLayout] = useState<Layout | null>(null)
   const [inStudio, setInStudio] = useState(false)
+  const [photos, setPhotos] = useState<Blob[]>([])
   const [shutter, setShutter] = useState<Shutter>()
 
   function enterStudio(id: Layout) {
     if (!shutter) setShutter(createShutter())
+    setPhotos([])
     setLayout(id)
     setInStudio(true)
   }
@@ -161,7 +163,8 @@ export function App(): React.JSX.Element {
         <Wordmark />
         <Help />
       </header>
-      {inStudio && layout ? <Studio id={layout} shutter={shutter} />
+      {inStudio && layout ? <Studio id={layout} shutter={shutter}
+          count={photos.length} onShot={photo => setPhotos(prev => [...prev, photo])} />
         : choosing ? <LayoutPicker active={layout} onSelect={enterStudio} />
           : <Welcome onStart={() => setChoosing(true)} />}
     </div>

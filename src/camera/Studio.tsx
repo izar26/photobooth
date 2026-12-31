@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
-import { Check, ChevronDown, FlipHorizontal2, Images, RefreshCw, SwitchCamera, Volume2, VolumeX } from 'lucide-react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Camera, Check, Pause, Zap, ChevronDown, FlipHorizontal2, Images, RefreshCw, SwitchCamera, Volume2, VolumeX } from 'lucide-react'
 import { layout, type Layout } from '../print/layout'
-import { openCamera, type CameraChoice } from './device'
+import { capture, openCamera, type CameraChoice } from './device'
+import { createSession, type SessionOptions } from './session'
 import type { Shutter } from './shutter'
 import './studio.css'
 
@@ -14,7 +15,7 @@ const messages = {
 
 type CameraStatus = keyof typeof messages | 'live'
 
-function useCamera() {
+function useCamera(pause: () => void, complete: boolean) {
   const video = useRef<HTMLVideoElement>(null)
   const [request, setRequest] = useState<{ choice: CameraChoice }>({ choice: 'user' })
   const [status, setStatus] = useState<CameraStatus>('opening')
@@ -24,6 +25,7 @@ function useCamera() {
   const [mirror, setMirror] = useState(true)
 
   useEffect(() => {
+    if (complete) return
     const controller = new AbortController()
     const { signal } = controller
     const { choice } = request
@@ -40,6 +42,7 @@ function useCamera() {
     }
 
     function disconnect() {
+      pause()
       controller.abort()
       setStatus('disconnected')
     }
@@ -70,7 +73,7 @@ function useCamera() {
     // Hindari permintaan ganda saat StrictMode membersihkan efek pertama.
     queueMicrotask(connect)
     return () => controller.abort()
-  }, [request])
+  }, [request, pause, complete])
 
   function switchCamera(choice: CameraChoice) {
     setStatus('opening')
@@ -103,55 +106,167 @@ function CameraNotice({ status }: { status: keyof typeof messages }) {
   )
 }
 
-type StudioProps = { id: Layout, shutter?: Shutter, onFile?: (file: File) => void }
+type StudioProps = {
+  id: Layout
+  shutter?: Shutter
+  count?: number
+  retake?: number
+  onShot?: (photo: Blob) => void
+  onFile?: (file: File) => void
+}
 
-export function Studio({ id, shutter, onFile }: StudioProps) {
+export function Studio({ id, shutter, count, retake, onShot, onFile }: StudioProps) {
   const { slots } = layout(id)
-  const { video, status, devices, deviceId, direction, switchCamera, mirror, setMirror } = useCamera()
+  const [taken, setTaken] = useState(0)
+  const filled = count ?? taken
+  const remaining = retake === undefined ? slots.length - filled : 1
+  const complete = remaining <= 0 || (retake !== undefined && taken > 0)
+  const session = useRef<ReturnType<typeof createSession> | null>(null)
+  const pause = useCallback(() => session.current?.pause(), [])
+  const { video, status, devices, deviceId, direction, switchCamera, mirror, setMirror } = useCamera(pause, complete)
   const [filename, setFilename] = useState('')
   const [sound, setSound] = useState(shutter?.enabled ?? true)
+  const [feedback, setFeedback] = useState<{ flash: boolean }>()
+  const [expanded, setExpanded] = useState(true)
+  const [flash, setFlash] = useState(false)
+  const [mode, setMode] = useState<SessionOptions['mode']>('auto')
+  const [seconds, setSeconds] = useState<SessionOptions['seconds']>(3)
+  const [tick, setTick] = useState<number | null>(null)
+  const [paused, setPaused] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const running = tick !== null
   const byDevice = devices.some(device => device.deviceId === deviceId)
+
+  useLayoutEffect(() => () => session.current?.dispose(), [])
+
+  useEffect(() => {
+    if (!feedback) return
+    const timer = window.setTimeout(() => setFeedback(undefined), 1100)
+    return () => window.clearTimeout(timer)
+  }, [feedback])
+
+  function start() {
+    if (document.hidden || status !== 'live' || running || complete) return
+    void shutter?.unlock()
+    setPaused(false)
+    setFailed(false)
+    session.current?.dispose()
+    session.current = createSession({
+      mode, seconds, remaining,
+      take: () => {
+        setTick(0)
+        return capture(video.current!, mirror)
+      },
+      onTick: setTick,
+      onShot: photo => {
+        shutter?.play()
+        setTaken(n => n + 1)
+        setFeedback({ flash })
+        setTick(null)
+        onShot?.(photo)
+      },
+      onPause: () => {
+        setTick(null)
+        setPaused(true)
+      },
+      onError: () => setFailed(true),
+    })
+    session.current.start()
+  }
+
+  if (complete) return (
+    <main className="layout-picker">
+      <h1>{retake === undefined ? 'Semua pose lengkap!' : 'Foto ulang siap!'}</h1>
+    </main>
+  )
+
   return (
     <main className="camera-studio">
       <section className="camera-stage">
-        <h1>Pose 1 dari {slots.length}</h1>
+        <h1 aria-live="polite">Pose {(retake ?? filled) + 1} dari {slots.length}</h1>
         <div className="viewfinder" style={{ aspectRatio: slots[0].w / slots[0].h }}>
           <video ref={video} aria-label="Pratinjau kamera" playsInline muted
             style={{ transform: mirror ? 'scaleX(-1)' : undefined }} />
           {status !== 'live' && <CameraNotice status={status} />}
+          {running && <span className="countdown" role="timer">{tick || <Camera aria-hidden />}</span>}
+          {feedback && status === 'live' && (
+            <div key={taken} className={feedback.flash ? 'shot-indicator flash' : 'shot-indicator'}>
+              <span role="status"><Check size={18} aria-hidden /> Pose {filled} diambil</span>
+            </div>
+          )}
         </div>
       </section>
       <div className="camera-tools">
         {status === 'live' ? (
-          <div className="camera-options flex-wrap">
-            <label>
-              <SwitchCamera aria-hidden />
-              <select aria-label="Pilih kamera" value={byDevice ? deviceId : direction}
-                onChange={event => {
-                  const value = event.target.value
-                  switchCamera(value === 'user' || value === 'environment' ? value : { deviceId: value })
-                }}>
-                {!byDevice && <>
-                  <option value="user">Kamera depan</option>
-                  <option value="environment">Kamera belakang</option>
-                </>}
-                {devices.map((device, i) => (
-                  <option value={device.deviceId} key={device.deviceId}>{device.label || 'Kamera ' + (i + 1)}</option>
-                ))}
-              </select>
-              <ChevronDown size={16} aria-hidden />
-            </label>
-            <button aria-pressed={mirror} onClick={() => setMirror(!mirror)}>
-              <FlipHorizontal2 aria-hidden /> Cermin {mirror && <Check aria-hidden size={16} />}
-            </button>
-            <button className="w-full" aria-pressed={sound} onClick={() => {
-              shutter?.setEnabled(!sound)
-              setSound(!sound)
+          <>
+            <button className="primary studio-start" onClick={event => {
+              if (event.detail <= 1) running ? pause() : start()
+            }} onKeyDown={event => {
+              if (event.repeat && event.key === 'Enter') event.preventDefault()
             }}>
-              {sound ? <Volume2 aria-hidden /> : <VolumeX aria-hidden />}
-              Suara rana {sound && <Check aria-hidden size={16} />}
+              {running ? <Pause aria-hidden /> : <Camera aria-hidden />}
+              {running ? 'Jeda' : paused ? 'Lanjut' : retake !== undefined ? 'Ulangi foto' : 'Mulai foto'}
             </button>
-          </div>
+            {failed && <p role="alert">Foto gagal diambil. Periksa kamera lalu tekan Lanjut.</p>}
+            <button className="show-settings" aria-expanded={expanded} aria-controls="camera-settings"
+              onClick={() => setExpanded(!expanded)}>
+              Pengaturan kamera <ChevronDown aria-hidden size={18} />
+            </button>
+            <fieldset id="camera-settings" className="camera-settings" disabled={running}>
+              {retake === undefined && (
+                <div className="camera-options" role="group" aria-label="Mode">
+                  {(['auto', 'manual'] as const).map(value => (
+                    <button key={value} aria-pressed={mode === value} onClick={() => setMode(value)}>
+                      {value === 'auto' ? 'Auto' : 'Manual'} {mode === value && <Check size={16} aria-hidden />}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <div className="camera-options" role="group" aria-label="Hitung mundur">
+                {([3, 5, 10] as const).map(value => (
+                  <button key={value} aria-pressed={seconds === value} onClick={() => setSeconds(value)}>
+                    {value} dtk {seconds === value && <Check size={16} aria-hidden />}
+                  </button>
+                ))}
+              </div>
+              <div className="camera-options">
+                <label>
+                  <SwitchCamera aria-hidden />
+                  <select aria-label="Pilih kamera" value={byDevice ? deviceId : direction}
+                    onChange={event => {
+                      const value = event.target.value
+                      switchCamera(value === 'user' || value === 'environment' ? value : { deviceId: value })
+                    }}>
+                    {!byDevice && <>
+                      <option value="user">Kamera depan</option>
+                      <option value="environment">Kamera belakang</option>
+                    </>}
+                    {devices.map((device, i) => (
+                      <option value={device.deviceId} key={device.deviceId}>{device.label || 'Kamera ' + (i + 1)}</option>
+                    ))}
+                  </select>
+                  <ChevronDown size={16} aria-hidden />
+                </label>
+              </div>
+              <div className="camera-options">
+                <button aria-pressed={mirror} onClick={() => setMirror(!mirror)}>
+                  <FlipHorizontal2 aria-hidden /> Cermin {mirror && <Check aria-hidden size={16} />}
+                </button>
+                <button aria-pressed={flash} onClick={() => setFlash(!flash)}>
+                  <Zap aria-hidden /> Kilatan {flash && <Check aria-hidden size={16} />}
+                </button>
+              </div>
+              <div className="camera-options">
+                <button aria-pressed={sound} onClick={() => {
+                  shutter?.setEnabled(!sound)
+                  setSound(!sound)
+                }}>
+                  {sound ? <Volume2 aria-hidden /> : <VolumeX aria-hidden />}
+                  Suara rana {sound && <Check aria-hidden size={16} />}
+                </button>
+              </div>
+            </fieldset>
+          </>
         ) : status !== 'opening' && (
           <button className="camera-retry" onClick={() => switchCamera('user')}>
             <RefreshCw aria-hidden size={18} /> Coba lagi
@@ -159,7 +274,7 @@ export function Studio({ id, shutter, onFile }: StudioProps) {
         )}
         <label className={status === 'live' ? 'gallery-input' : 'gallery-input primary'}>
           <Images aria-hidden /> Pilih dari galeri
-          <input type="file" accept="image/jpeg,image/png" onChange={event => {
+          <input disabled={running} type="file" accept="image/jpeg,image/png" onChange={event => {
             const file = event.target.files?.[0]
             event.target.value = ''
             if (file) {
