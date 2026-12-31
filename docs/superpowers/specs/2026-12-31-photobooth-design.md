@@ -1,10 +1,10 @@
-# klik · Photobooth personal
-Draf untuk ditinjau · [Mockup awal](mockup.png) masih menampilkan “klik!”. Nama yang dipakai di aplikasi adalah “klik”.
+# klik! · Photobooth personal
+Disetujui untuk perencanaan · [Mockup](mockup.png) · [Suara rana](../../brand/klik.wav)
 
 ## Tujuan dan keputusan
 Orang yang berfoto sendiri atau bersama teman bisa menaruh HP, berpose, lalu membawa pulang satu lembar foto yang terasa personal. Patokan visualnya adalah contoh pengguna dengan delapan pose, sela putih tipis dan doodle yang menghubungkan beberapa foto tanpa menutup wajah.
 
-Disepakati dalam diskusi: web frontend saja di Vercel, kamera perangkat biasa, 70% studio Korea dan 30% mesin retro, sesi Auto dan Manual, Creative Editor, koleksi resmi kecil yang bisa tumbuh serta impor PNG pribadi. React dengan Vite dipilih untuk implementasi. Detail berikut adalah usulan untuk versi pertama.
+Produk ini berupa web frontend saja di Vercel, kamera perangkat biasa, 70% studio Korea dan 30% mesin retro, sesi Auto dan Manual, Creative Editor, koleksi resmi kecil yang bisa tumbuh serta impor PNG pribadi. React dengan Vite dipilih untuk implementasi. Rincian berikut menjadi acuan versi pertama.
 
 ## Dari kamera sampai hasil
 
@@ -14,6 +14,10 @@ Disepakati dalam diskusi: web frontend saja di Vercel, kamera perangkat biasa, 7
 4. **Tinjau.** Tukar urutan atau ulangi satu foto. Minta konfirmasi pengganti sebelum membuang versi lama. Kembali dari editor mempertahankan dekorasi. Layout tetap selama sesi, perubahan jumlah pose memerlukan sesi baru dengan konfirmasi.
 5. **Pilih bingkai.** Tampilkan foto pengguna langsung dalam tema pertama. Geser antar tema tanpa kehilangan crop atau dekorasi. Tombol “Simpan foto” langsung tersedia. Buka “Hias” untuk stiker, teks, gambar bebas dan penyesuaian.
 6. **Simpan.** Animasikan kertas keluar dari slot printer satu kali dan hormati preferensi pengurangan gerak. Unduh PNG ukuran penuh atau bagikan file melalui menu perangkat bila didukung. Jika unduhan dibatasi, buka gambar untuk disimpan manual. Pengguna dapat kembali mengedit. “Sesi baru” meminta konfirmasi, lalu menghapus foto dan riwayat dari memori.
+
+## Identitas suara
+
+Tulis **klik!** dengan huruf kecil dan tanda seru di logo, judul tab dan teks merek. Putar [efek rana asli](../../brand/klik.wav) berdurasi 320 ms saat kamera berhasil mengambil satu gambar, termasuk saat foto ulang. Sentakan mekanis pendek dengan ekor lembut membawa nuansa kamera retro. Ikon speaker berlabel “Suara rana” aktif sejak awal dan bisa dimatikan sebelum sesi atau saat dijeda. Simpan pilihan selama tab terbuka. Jangan bunyikan saat membuka web, menghitung mundur, memuat foto dari galeri, atau menekan tombol biasa. Jika audio diblokir, sesi tetap berjalan dengan penanda visual.
 
 ## Desain dan editor
 
@@ -34,9 +38,9 @@ Foto dapat digeser dalam petaknya dan diperbesar tanpa meninggalkan ruang kosong
 | Strip 1 × 4 | 600 × 1800 px | 4 foto |
 | Lembar 2 × 4 | 1200 × 1800 px | 8 foto |
 
-Usulan geometri bersama memakai margin kiri, kanan dan atas 24 px, sela 8 px dan tinggi petak 408 px. Lebar petak 552 px untuk strip dan 572 px untuk lembar. Sisakan 120 px di bawah untuk catatan. Tawarkan panduan ukuran yang bisa diunduh untuk tiap layout. Cetakan fisik bergantung pada printer dan kualitas foto sumber.
+Geometri bersama memakai margin kiri, kanan dan atas 24 px, sela 8 px dan tinggi petak 408 px. Lebar petak 552 px untuk strip dan 572 px untuk lembar. Sisakan 120 px di bawah untuk catatan. Tawarkan panduan ukuran yang bisa diunduh untuk tiap layout. Cetakan fisik bergantung pada printer dan kualitas foto sumber.
 
-Setiap tema resmi memiliki ID, nama, pratinjau, warna dasar dan dekorasi transparan per layout di katalog statis. Tambah aset dan entri lalu deploy ulang. Impor pribadi mengganti dekorasi tema untuk sesi itu. Periksa PNG, ukuran sesuai layout dan transparansi di area foto. Usulan awal mengharuskan minimal 70% piksel tiap petak memiliki opasitas maksimal 10% agar doodle boleh masuk ke tepi foto. Jika gagal karena area tertutup, tandai petak yang bermasalah. Jika ukuran salah, sebutkan ukuran yang benar dan pertahankan desain sebelumnya. Urutan gambar dari belakang ke depan adalah kertas, foto terpotong, bingkai, tanggal, lalu hiasan pengguna. Gunakan koordinat yang sama untuk preview dan ekspor.
+Setiap tema resmi memiliki ID, nama, pratinjau, warna dasar dan dekorasi transparan per layout di katalog statis. Tambah aset dan entri lalu deploy ulang. Impor pribadi mengganti dekorasi tema untuk sesi itu. Periksa PNG, ukuran sesuai layout dan transparansi di area foto. Minimal 70% piksel tiap petak memiliki opasitas maksimal 10% agar doodle boleh masuk ke tepi foto. Jika gagal karena area tertutup, tandai petak yang bermasalah. Jika ukuran salah, sebutkan ukuran yang benar dan pertahankan desain sebelumnya. Urutan gambar dari belakang ke depan adalah kertas, foto terpotong, bingkai, tanggal, lalu hiasan pengguna. Gunakan koordinat yang sama untuk preview dan ekspor.
 
 ## Pilihan arsitektur
 
@@ -44,7 +48,7 @@ Setiap tema resmi memiliki ID, nama, pratinjau, warna dasar dan dekorasi transpa
 - **JavaScript tanpa framework.** Sedikit dependensi, tetapi sinkronisasi alat, riwayat dan pratinjau lebih manual.
 - **Next.js.** Ekspor statis memungkinkan. Fitur server dan perutean tambahan belum diperlukan untuk alur satu halaman ini.
 
-Usulan teknis memakai Tailwind CSS, Motion, Zustand, MediaDevices, React Konva dan Canvas. Muat editor saat diperlukan. Pisahkan data foto sumber dari koordinat crop dan objek dekoratif. Gunakan pratinjau berskala dan render ekspor pada resolusi target setelah font dan gambar siap. Hentikan semua track ketika keluar kamera, lepaskan URL objek saat aset tidak dipakai. Build statis ke dist dan sajikan via HTTPS Vercel. Pelaksana menentukan struktur komponen, versi dependensi, font berlisensi dan teknik optimasi.
+Aplikasi memakai Tailwind CSS, Motion, Zustand, MediaDevices, React Konva dan Canvas. Muat editor saat diperlukan. Pisahkan data foto sumber dari koordinat crop dan objek dekoratif. Gunakan pratinjau berskala dan render ekspor pada resolusi target setelah font dan gambar siap. Hentikan semua track ketika keluar kamera, lepaskan URL objek saat aset tidak dipakai. Build statis ke dist dan sajikan via HTTPS Vercel. Pelaksana menentukan struktur komponen, versi dependensi, font berlisensi dan teknik optimasi.
 
 Foto tetap di memori tab sampai disimpan atau dibagikan pengguna. Beri tahu bahwa memuat ulang menghapus sesi. Tanpa login, database, galeri cloud, QR transfer, mode event, kontrol DSLR, penggantian latar otomatis atau editor layout bebas.
 
@@ -55,3 +59,4 @@ Foto tetap di memori tab sampai disimpan atau dibagikan pengguna. Beri tahu bahw
 - Coba PNG pribadi valid, ukuran salah dan tanpa transparansi. Pastikan katalognya tetap sama setelah sesi baru.
 - Uji undo dan redo tiap alat serta ekspor ulang usai mengganti tema. Verifikasi dimensi PNG, tidak ada kontrol UI dan tidak ada pengiriman foto lewat jaringan.
 - Uji Chrome Android, Safari iPhone dan browser desktop dengan kamera laptop serta USB. Catat pengujian fisik yang belum tersedia secara terpisah dari simulasi.
+- Delapan pose otomatis menghasilkan delapan bunyi ketika audio tersedia dan aktif. Uji juga mode senyap, jeda, kegagalan kamera dan foto ulang.
