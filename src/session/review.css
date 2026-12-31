@@ -1,0 +1,113 @@
+.review {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 18px;
+  margin: auto;
+  padding: 22px 0;
+  width: min(100%, 890px);
+}
+.review h1 {
+  font-size: clamp(32px, 5vw, 52px);
+}
+.shots {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  width: 100%;
+}
+.shots button,
+.shots figure {
+  position: relative;
+  background: white;
+  padding: 6px;
+  box-shadow: 0 3px 10px #48201022;
+  border-radius: 5px;
+}
+.shots img {
+  width: 100%;
+  aspect-ratio: 1.38;
+  object-fit: cover;
+}
+.shots button[aria-pressed='true'] {
+  outline: 3px solid #965fbf;
+  outline-offset: 1px;
+}
+.shots span {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 8px;
+  border-radius: 15px;
+  background: var(--paper);
+  font-weight: 900;
+}
+.shots button[aria-pressed='true'] span,
+.actions [aria-pressed='true'] {
+  background: var(--lilac);
+}
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.actions :is(label, button):not(.primary),
+.soft {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 7px 14px;
+  border: 1px solid #a08572;
+  border-radius: 22px;
+  font-weight: 800;
+  position: relative;
+  cursor: pointer;
+}
+.actions label:focus-within {
+  outline: 3px solid #744698;
+}
+.actions input[type='file'] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  cursor: pointer;
+}
+.actions svg {
+  width: 18px;
+}
+.review .primary {
+  width: auto;
+  min-height: 54px;
+  padding: 10px 24px;
+  font-size: 18px;
+}
+.shots.compare {
+  grid-template-columns: 1fr 1fr;
+  width: min(100%, 660px);
+}
+.booth-error {
+  text-align: center;
+  color: #912c24;
+  margin: 10px auto;
+}
+@media (max-width: 680px) {
+  .shots {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .review {
+    gap: 12px;
+  }
+  .actions :is(label, button):not(.primary) {
+    padding: 6px 10px;
+    font-size: 14px;
+  }
+}
