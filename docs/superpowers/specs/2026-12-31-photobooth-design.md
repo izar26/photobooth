@@ -1,5 +1,5 @@
-# klik! · Photobooth personal
-Draf untuk ditinjau · Nama kerja sementara · [Mockup pemilih bingkai](mockup.png)
+# klik · Photobooth personal
+Draf untuk ditinjau · [Mockup awal](mockup.png) masih menampilkan “klik!”. Nama yang dipakai di aplikasi adalah “klik”.
 
 ## Tujuan dan keputusan
 Orang yang berfoto sendiri atau bersama teman bisa menaruh HP, berpose, lalu membawa pulang satu lembar foto yang terasa personal. Patokan visualnya adalah contoh pengguna dengan delapan pose, sela putih tipis dan doodle yang menghubungkan beberapa foto tanpa menutup wajah.
