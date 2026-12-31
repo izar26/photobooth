@@ -65,54 +65,70 @@ export function Scene({ doc }: { doc: Composition }) {
           scaleY={scale}
           listening={false}
         >
-          <Layer listening={false}>
-            <Stamp image={base} width={width} height={height} />
-            {art.map((a) => {
-              const props = { x: a.x, y: a.y, scaleX: a.scale, scaleY: a.scale, rotation: a.angle }
-              if (a.kind === 'sticker')
-                return (
-                  <Stamp
-                    key={a.id}
-                    {...props}
-                    image={images[a.key]}
-                    width={160}
-                    height={160}
-                    offsetX={80}
-                    offsetY={80}
-                  />
-                )
-              if (a.kind === 'line')
-                return (
-                  <Line
-                    key={a.id}
-                    {...props}
-                    points={a.points}
-                    stroke={a.color}
-                    strokeWidth={a.width}
-                    lineCap="round"
-                    lineJoin="round"
-                  />
-                )
-              return (
-                <Text
-                  key={a.id}
-                  {...props}
-                  text={a.value}
-                  fontFamily={a.font}
-                  fontStyle="bold"
-                  fontSize={54}
-                  fill={a.color}
-                  align="center"
-                  width={width}
-                  offsetX={width / 2}
-                  offsetY={27}
-                  wrap="none"
-                />
-              )
-            })}
-          </Layer>
+          <SheetLayer base={base} images={images} doc={doc} />
         </Stage>
       )}
     </div>
+  )
+}
+
+export function SheetLayer({
+  base,
+  images,
+  doc,
+}: {
+  base?: HTMLCanvasElement
+  images: Record<string, HTMLImageElement>
+  doc: Composition
+}) {
+  const { width, height } = layout(doc.layout)
+  const art = doc.edits.art
+  return (
+    <Layer listening={false}>
+      <Stamp image={base} width={width} height={height} />
+      {art.map((a) => {
+        const props = { x: a.x, y: a.y, scaleX: a.scale, scaleY: a.scale, rotation: a.angle }
+        if (a.kind === 'sticker')
+          return (
+            <Stamp
+              key={a.id}
+              {...props}
+              image={images[a.key]}
+              width={160}
+              height={160}
+              offsetX={80}
+              offsetY={80}
+            />
+          )
+        if (a.kind === 'line')
+          return (
+            <Line
+              key={a.id}
+              {...props}
+              points={a.points}
+              stroke={a.color}
+              strokeWidth={a.width}
+              lineCap="round"
+              lineJoin="round"
+            />
+          )
+        return (
+          <Text
+            key={a.id}
+            {...props}
+            text={a.value}
+            fontFamily={a.font}
+            fontStyle="bold"
+            fontSize={54}
+            fill={a.color}
+            align="center"
+            width={width}
+            offsetX={width / 2}
+            offsetY={27}
+            wrap="none"
+          />
+        )
+      })}
+    </Layer>
   )
 }

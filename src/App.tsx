@@ -290,7 +290,17 @@ function Booth({ id, exit, shutter }: { id: Layout; exit: () => void; shutter: S
         />
       ) : editing ? (
         <Suspense fallback={<p>Menyiapkan bingkai…</p>}>
-          <Editor layout={id} photos={slots as Photo[]} book={book} />
+          <Editor
+            restart={() => {
+              if (window.confirm('Mulai sesi baru? Foto yang belum disimpan akan hilang.')) {
+                booth.getState().reset()
+                exit()
+              }
+            }}
+            layout={id}
+            photos={slots as Photo[]}
+            book={book}
+          />
         </Suspense>
       ) : (
         <fieldset disabled={busy} style={{ margin: 'auto', width: '100%', minWidth: 0 }}>

@@ -1,3 +1,4 @@
+import { Result } from '../print/Result'
 import { Tools } from './Tools'
 import { useRef, useState, useReducer } from 'react'
 import { Redo2, Undo2 } from 'lucide-react'
@@ -10,10 +11,12 @@ export default function Editor({
   layout,
   photos,
   book,
+  restart,
 }: {
   layout: Composition['layout']
   photos: Composition['photos']
   book: ReturnType<typeof history>
+  restart: () => void
 }) {
   const [, refresh] = useReducer((n) => n + 1, 0)
   const [decorating, toggle] = useState(false)
@@ -72,6 +75,7 @@ export default function Editor({
             <Redo2 />
           </button>
         </div>
+        {!decorating && <Result doc={doc} restart={restart} />}
       </div>
     </main>
   )

@@ -94,3 +94,55 @@
     gap: 10px;
   }
 }
+.print-dialog {
+  margin: auto;
+  padding: 18px 22px;
+  border-radius: 24px;
+  color: var(--ink);
+  background: var(--paper);
+  width: min(96%, 460px);
+  max-height: 96svh;
+  text-align: center;
+}
+.print-dialog::backdrop {
+  background: #321a155e;
+  backdrop-filter: blur(6px);
+}
+.print-slot {
+  height: 11px;
+  background: #341e18;
+  box-shadow: 0 0 0 8px #e1d0bd;
+  border-radius: 15px;
+  margin: 24px auto -5px;
+  width: 88%;
+}
+.output {
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  filter: drop-shadow(0 6px 5px #49221130);
+  margin-bottom: 20px;
+}
+.output img {
+  height: auto;
+  max-height: 50svh;
+  max-width: 80%;
+  object-fit: contain;
+}
+.print-dialog p {
+  font-size: 14px;
+  margin: 12px 0;
+}
+.print-dialog p a {
+  text-decoration: underline;
+}
+.print-dialog .primary {
+  width: auto;
+  padding: 8px 20px;
+  font-size: 18px;
+  min-height: 48px;
+}
+.controls > .primary {
+  font-size: 20px;
+  min-height: 55px;
+}
