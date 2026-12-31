@@ -1,0 +1,58 @@
+import { layout, type Layout } from './layout'
+import { artwork, stickers } from './art'
+export type Frame = {
+  id: string
+  name: string
+  paper: string
+  preview: string
+  art: Record<Layout, string>
+}
+export const frames: Frame[] = [
+  ['lilac', 'Lilac Doodle', '#fffaf5', 'flower'],
+  ['mono', 'Studio Mono', '#ffffff', 'star'],
+  ['cherry', 'Cherry Note', '#fff1da', 'cherry'],
+].map(([id, name, paper, key]) => ({
+  id,
+  name,
+  paper,
+  preview: stickers[key],
+  art: { strip: artwork(id, 'strip'), sheet: artwork(id, 'sheet') },
+}))
+
+type Validation = { ok: true } | { ok: false; reason: 'png' | 'size' | 'coverage'; slots: number[] }
+export function validatePixels(id: Layout, data: Uint8ClampedArray): Validation {
+  const { width, slots } = layout(id)
+  const blocked: number[] = []
+  slots.forEach(({ x, y, w, h }, i) => {
+    let clear = 0
+    for (let row = y; row < y + h; row++)
+      for (let col = x; col < x + w; col++) if (data[(row * width + col) * 4 + 3] <= 25) clear++
+    if (clear * 10 < w * h * 7) blocked.push(i + 1)
+  })
+  return blocked.length ? { ok: false, reason: 'coverage', slots: blocked } : { ok: true }
+}
+export async function checkFrame(id: Layout, file: Blob): Promise<Validation> {
+  const invalid = { ok: false, reason: 'png', slots: [] } as const
+  try {
+    const bytes = new Uint8Array(await file.slice(0, 24).arrayBuffer())
+    if (bytes.length < 24 || bytes.slice(0, 8).join(',') !== '137,80,78,71,13,10,26,10')
+      return { ...invalid, slots: [] }
+    const { width, height } = layout(id),
+      header = new DataView(bytes.buffer)
+    if (header.getUint32(16) !== width || header.getUint32(20) !== height)
+      return { ok: false, reason: 'size', slots: [] }
+    const image = await createImageBitmap(file)
+    const c = document.createElement('canvas')
+    c.width = width
+    c.height = height
+    const ctx = c.getContext('2d')!
+    try {
+      ctx.drawImage(image, 0, 0)
+    } finally {
+      image.close()
+    }
+    return validatePixels(id, ctx.getImageData(0, 0, width, height).data)
+  } catch {
+    return { ...invalid, slots: [] }
+  }
+}
