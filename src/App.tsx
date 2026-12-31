@@ -1,3 +1,8 @@
+import { lazy, Suspense } from 'react'
+import { history } from './editor/history'
+import { initialEdits } from './editor/model'
+import type { Photo } from './session/store'
+const Editor = lazy(() => import('./editor/Editor'))
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, Camera, Check, CircleHelp, LockKeyhole, X } from 'lucide-react'
 import { Studio } from './camera/Studio'
@@ -221,6 +226,7 @@ function Booth({ id, exit, shutter }: { id: Layout; exit: () => void; shutter: S
   const [booth] = useState(() => createBooth(id))
   const { slots, pending } = useStore(booth)
   const [retake, setRetake] = useState<number>()
+  const [book] = useState(() => history(initialEdits()))
   const [editing, setEditing] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -283,9 +289,9 @@ function Booth({ id, exit, shutter }: { id: Layout; exit: () => void; shutter: S
           onFiles={(files) => load(retake ?? count, files[0], files.slice(1))}
         />
       ) : editing ? (
-        <main className="review">
-          <h1>Pilih bingkai</h1>
-        </main>
+        <Suspense fallback={<p>Menyiapkan bingkai…</p>}>
+          <Editor layout={id} photos={slots as Photo[]} book={book} />
+        </Suspense>
       ) : (
         <fieldset disabled={busy} style={{ margin: 'auto', width: '100%', minWidth: 0 }}>
           <Review booth={booth} retake={setRetake} gallery={load} next={() => setEditing(true)} />
