@@ -18,7 +18,8 @@ function useCamera() {
   const [request, setRequest] = useState<{ choice: CameraChoice }>({ choice: 'user' })
   const [status, setStatus] = useState<CameraStatus>('opening')
   const [devices, setDevices] = useState<MediaDeviceInfo[]>([])
-  const [selected, setSelected] = useState('')
+  const [deviceId, setDeviceId] = useState('')
+  const [direction, setDirection] = useState('user')
   const [mirror, setMirror] = useState(true)
 
   useEffect(() => {
@@ -53,7 +54,8 @@ function useCamera() {
         const settings = track.getSettings()
         const facing = settings.facingMode || (typeof choice === 'string' ? choice : 'user')
         setMirror(facing === 'user')
-        setSelected(settings.deviceId || facing)
+        setDeviceId(settings.deviceId || '')
+        setDirection(facing === 'environment' ? 'environment' : 'user')
         setStatus('live')
         void refreshDevices()
         navigator.mediaDevices.addEventListener?.('devicechange', refreshDevices, { signal })
@@ -74,7 +76,7 @@ function useCamera() {
     setRequest({ choice })
   }
 
-  return { video, status, devices, selected, switchCamera, mirror, setMirror }
+  return { video, status, devices, deviceId, direction, switchCamera, mirror, setMirror }
 }
 
 function CameraNotice({ status }: { status: keyof typeof messages }) {
@@ -102,9 +104,9 @@ function CameraNotice({ status }: { status: keyof typeof messages }) {
 
 export function Studio({ id, onFile }: { id: Layout, onFile?: (file: File) => void }) {
   const { slots } = layout(id)
-  const { video, status, devices, selected, switchCamera, mirror, setMirror } = useCamera()
+  const { video, status, devices, deviceId, direction, switchCamera, mirror, setMirror } = useCamera()
   const [filename, setFilename] = useState('')
-  const byDevice = devices.some(device => device.deviceId === selected)
+  const byDevice = devices.some(device => device.deviceId === deviceId)
   return (
     <main className="camera-studio">
       <section className="camera-stage">
@@ -120,7 +122,7 @@ export function Studio({ id, onFile }: { id: Layout, onFile?: (file: File) => vo
           <div className="camera-options">
             <label>
               <SwitchCamera aria-hidden />
-              <select aria-label="Pilih kamera" value={selected}
+              <select aria-label="Pilih kamera" value={byDevice ? deviceId : direction}
                 onChange={event => {
                   const value = event.target.value
                   switchCamera(value === 'user' || value === 'environment' ? value : { deviceId: value })
