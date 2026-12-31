@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, Camera, Check, CircleHelp, LockKeyhole, X } from 'lucide-react'
+import { Studio } from './camera/Studio'
+import { layout as geometry, type Layout } from './print/layout'
 
 export function Wordmark() {
   return (
@@ -106,15 +108,13 @@ function Welcome({ onStart }: { onStart: () => void }) {
   )
 }
 
-type Layout = 'strip' | 'sheet'
-
 function LayoutPicker({ onSelect, active }: { onSelect: (layout: Layout) => void, active: Layout | null }) {
   return (
     <main className="layout-picker">
       <h1>Pilih jumlah pose</h1>
       <div className="layouts">
         {(['strip', 'sheet'] as const).map(id => {
-          const count = id === 'strip' ? 4 : 8
+          const count = geometry(id).slots.length
           return (
             <button key={id} aria-pressed={id === active} onClick={() => onSelect(id)}>
               <span className={`mini-print ${id}`} aria-hidden>
@@ -138,21 +138,22 @@ function LayoutPicker({ onSelect, active }: { onSelect: (layout: Layout) => void
 export function App(): React.JSX.Element {
   const [choosing, setChoosing] = useState(false)
   const [layout, setLayout] = useState<Layout | null>(null)
+  const [inStudio, setInStudio] = useState(false)
 
   useEffect(() => {
     document.title = 'klik! · Photobooth personal'
   }, [])
 
   return (
-    <div className="landing">
+    <div className={inStudio ? 'landing in-studio' : 'landing'}>
       <header className={choosing ? 'landing-header centered' : 'landing-header'}>
-        {choosing && <button aria-label="Kembali" onClick={() => setChoosing(false)}><ArrowLeft /></button>}
+        {choosing && <button aria-label="Kembali" onClick={() => inStudio ? setInStudio(false) : setChoosing(false)}><ArrowLeft /></button>}
         <Wordmark />
         <Help />
       </header>
-      {choosing
-        ? <LayoutPicker active={layout} onSelect={setLayout} />
-        : <Welcome onStart={() => setChoosing(true)} />}
+      {inStudio && layout ? <Studio id={layout} />
+        : choosing ? <LayoutPicker active={layout} onSelect={id => { setLayout(id); setInStudio(true) }} />
+          : <Welcome onStart={() => setChoosing(true)} />}
     </div>
   )
 }
