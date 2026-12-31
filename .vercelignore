@@ -1,0 +1,10 @@
+.agents/
+.superpowers/
+test-results/
+playwright-report/
+coverage/
+node_modules/
+dist/
+.git/
+docs/superpowers/
+docs/referensi-visual.html
