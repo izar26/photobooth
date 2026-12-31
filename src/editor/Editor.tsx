@@ -1,4 +1,5 @@
-import { useReducer } from 'react'
+import { Tools } from './Tools'
+import { useRef, useState, useReducer } from 'react'
 import { Redo2, Undo2 } from 'lucide-react'
 import type { Composition, Edits } from './model'
 import type { history } from './history'
@@ -15,30 +16,41 @@ export default function Editor({
   book: ReturnType<typeof history>
 }) {
   const [, refresh] = useReducer((n) => n + 1, 0)
-  const edits = book.current,
+  const [decorating, toggle] = useState(false)
+  const [draft, preview] = useState<Edits | null>(null)
+  const stage = useRef<HTMLDivElement>(null)
+  const edits = draft ?? book.current,
     doc = { layout, photos, edits }
   function commit(next: Edits) {
+    preview(null)
     book.commit(next)
     refresh()
   }
   return (
-    <main className="editor">
-      <h1>Pilih bingkai</h1>
+    <main className={decorating ? 'editor decorating' : 'editor'}>
+      <h1>{decorating ? 'Hias fotomu' : 'Pilih bingkai'}</h1>
       <div className={'paper-area ' + layout}>
         <div className="printer">
           <div />
         </div>
-        <Scene doc={doc} />
+        <div ref={stage} style={{ position: 'relative' }}>
+          <Scene doc={doc} />
+        </div>
       </div>
       <div className="controls">
-        <Picker
-          id={layout}
-          active={edits.frameId}
-          choose={(frameId, custom, paper) =>
-            commit({ ...edits, frameId, custom, paper: paper ?? edits.paper })
-          }
-        />
+        {decorating ? (
+          <Tools doc={doc} commit={commit} preview={preview} stage={stage} />
+        ) : (
+          <Picker
+            id={layout}
+            active={edits.frameId}
+            choose={(frameId, custom, paper) =>
+              commit({ ...edits, frameId, custom, paper: paper ?? edits.paper })
+            }
+          />
+        )}
         <div className="actions">
+          <button onClick={() => toggle(!decorating)}>{decorating ? 'Selesai menghias' : 'Hias'}</button>
           <button
             disabled={!book.canUndo}
             aria-label="Urungkan"

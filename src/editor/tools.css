@@ -1,0 +1,82 @@
+.touch {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  cursor: crosshair;
+  z-index: 2;
+}
+.tools {
+  display: grid;
+  gap: 9px;
+  min-width: 0;
+}
+.tools label,
+.lineup {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  justify-content: space-between;
+  font-weight: 800;
+  min-width: 0;
+}
+.tools input,
+.tools select {
+  background: #fffaf7;
+  max-width: 74%;
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid #c1a88f;
+  border-radius: 12px;
+  padding: 4px 7px;
+  accent-color: #794a8d;
+}
+.tools input:not([type='color']),
+.tools select {
+  flex: auto;
+  min-width: 0;
+}
+.tools .lineup label {
+  flex: auto;
+}
+.tabs,
+.sticker-choices {
+  display: flex;
+  justify-content: space-evenly;
+  gap: 3px;
+  flex-wrap: wrap;
+}
+.tabs button {
+  padding: 0 10px;
+  border-radius: 18px;
+  font-weight: 900;
+}
+.tabs button[aria-pressed='true'] {
+  background: var(--lilac);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+.sticker-choices img {
+  width: 48px;
+}
+.tools .actions button:not(.primary) {
+  padding: 6px;
+}
+@media (max-width: 760px) {
+  .editor.decorating {
+    align-content: start;
+  }
+  .decorating .paper-area {
+    position: sticky;
+    top: 16px;
+    z-index: 3;
+  }
+  .decorating .controls {
+    background: var(--paper);
+    padding-bottom: 25px;
+  }
+  .decorating .paper-area.sheet {
+    width: min(72%, 25svh);
+  }
+  .decorating .paper-area.strip {
+    width: 12.5svh;
+  }
+}
