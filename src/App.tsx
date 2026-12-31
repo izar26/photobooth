@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, Camera, Check, CircleHelp, LockKeyhole, X } from 'lucide-react'
 import { Studio } from './camera/Studio'
+import { createShutter, type Shutter } from './camera/shutter'
 import { layout as geometry, type Layout } from './print/layout'
 
 export function Wordmark() {
@@ -139,6 +140,15 @@ export function App(): React.JSX.Element {
   const [choosing, setChoosing] = useState(false)
   const [layout, setLayout] = useState<Layout | null>(null)
   const [inStudio, setInStudio] = useState(false)
+  const [shutter, setShutter] = useState<Shutter>()
+
+  function enterStudio(id: Layout) {
+    if (!shutter) setShutter(createShutter())
+    setLayout(id)
+    setInStudio(true)
+  }
+
+  useEffect(() => () => shutter?.dispose(), [shutter])
 
   useEffect(() => {
     document.title = 'klik! · Photobooth personal'
@@ -151,8 +161,8 @@ export function App(): React.JSX.Element {
         <Wordmark />
         <Help />
       </header>
-      {inStudio && layout ? <Studio id={layout} />
-        : choosing ? <LayoutPicker active={layout} onSelect={id => { setLayout(id); setInStudio(true) }} />
+      {inStudio && layout ? <Studio id={layout} shutter={shutter} />
+        : choosing ? <LayoutPicker active={layout} onSelect={enterStudio} />
           : <Welcome onStart={() => setChoosing(true)} />}
     </div>
   )

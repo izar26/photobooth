@@ -79,3 +79,18 @@ test.each(['gagal', 'kosong'])('beralih depan → belakang → depan ketika enum
   expect(getUserMedia.mock.calls.map(([options]) => options.video.facingMode.ideal))
     .toEqual(['user', 'environment', 'user'])
 })
+
+test('pilihan suara rana bertahan saat kembali dan memilih layout lagi', async () => {
+  const { user } = setup()
+  const fetch = vi.fn().mockResolvedValue({ ok: false })
+  vi.stubGlobal('fetch', fetch)
+  render(<StrictMode><App /></StrictMode>)
+  await user.click(screen.getByRole('button', { name: 'Mulai foto' }))
+  expect(fetch).not.toHaveBeenCalled()
+  await user.click(screen.getByRole('button', { name: /4 pose/ }))
+  await user.click(await screen.findByRole('button', { name: 'Suara rana', pressed: true }))
+  await user.click(screen.getByRole('button', { name: 'Kembali' }))
+  await user.click(screen.getByRole('button', { name: /8 pose/ }))
+  expect(await screen.findByRole('button', { name: 'Suara rana', pressed: false })).toBeDefined()
+  expect(fetch).toHaveBeenCalledOnce()
+})

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { Check, ChevronDown, FlipHorizontal2, Images, RefreshCw, SwitchCamera } from 'lucide-react'
+import { Check, ChevronDown, FlipHorizontal2, Images, RefreshCw, SwitchCamera, Volume2, VolumeX } from 'lucide-react'
 import { layout, type Layout } from '../print/layout'
 import { openCamera, type CameraChoice } from './device'
+import type { Shutter } from './shutter'
 import './studio.css'
 
 const messages = {
@@ -102,10 +103,13 @@ function CameraNotice({ status }: { status: keyof typeof messages }) {
   )
 }
 
-export function Studio({ id, onFile }: { id: Layout, onFile?: (file: File) => void }) {
+type StudioProps = { id: Layout, shutter?: Shutter, onFile?: (file: File) => void }
+
+export function Studio({ id, shutter, onFile }: StudioProps) {
   const { slots } = layout(id)
   const { video, status, devices, deviceId, direction, switchCamera, mirror, setMirror } = useCamera()
   const [filename, setFilename] = useState('')
+  const [sound, setSound] = useState(shutter?.enabled ?? true)
   const byDevice = devices.some(device => device.deviceId === deviceId)
   return (
     <main className="camera-studio">
@@ -119,7 +123,7 @@ export function Studio({ id, onFile }: { id: Layout, onFile?: (file: File) => vo
       </section>
       <div className="camera-tools">
         {status === 'live' ? (
-          <div className="camera-options">
+          <div className="camera-options flex-wrap">
             <label>
               <SwitchCamera aria-hidden />
               <select aria-label="Pilih kamera" value={byDevice ? deviceId : direction}
@@ -139,6 +143,13 @@ export function Studio({ id, onFile }: { id: Layout, onFile?: (file: File) => vo
             </label>
             <button aria-pressed={mirror} onClick={() => setMirror(!mirror)}>
               <FlipHorizontal2 aria-hidden /> Cermin {mirror && <Check aria-hidden size={16} />}
+            </button>
+            <button className="w-full" aria-pressed={sound} onClick={() => {
+              shutter?.setEnabled(!sound)
+              setSound(!sound)
+            }}>
+              {sound ? <Volume2 aria-hidden /> : <VolumeX aria-hidden />}
+              Suara rana {sound && <Check aria-hidden size={16} />}
             </button>
           </div>
         ) : status !== 'opening' && (
