@@ -68,7 +68,7 @@
 .catalog {
   text-align: center;
   margin: 34px auto 0;
-  width: min(100%, 1090px);
+  width: min(100%, 920px);
 }
 .catalog h1 {
   font-size: clamp(36px, 4vw, 56px);
@@ -80,7 +80,7 @@
 }
 .frame-shelf {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 24px 16px;
   margin-bottom: 26px;
 }
@@ -106,15 +106,6 @@
   height: 100%;
   width: auto;
   max-width: 100%;
-}
-.frame-shelf button:nth-child(4n + 1) .frame-sample {
-  background: #ede3f7;
-}
-.frame-shelf button:nth-child(4n + 2) .frame-sample {
-  background: #f6dedd;
-}
-.frame-shelf button:nth-child(4n + 3) .frame-sample {
-  background: #e9e7e1;
 }
 .frame-shelf strong {
   display: block;

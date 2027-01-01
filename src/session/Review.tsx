@@ -1,3 +1,5 @@
+import { LinkControl } from './LinkControl'
+import { targets } from './links'
 import { useState, useRef, useEffect } from 'react'
 import {
   ArrowRight,
@@ -25,7 +27,8 @@ type Props = {
   next: () => void
 }
 export function Review({ template, booth, warning, dismiss, shoot, gallery, next }: Props) {
-  const { slots, library, put, remove, autoFill, pending, confirm, cancel, swap } = useStore(booth)
+  const state = useStore(booth)
+  const { slots, library, put, remove, autoFill, pending, confirm, cancel, swap } = state
   const empty = slots.indexOf(null)
   const [selected, select] = useState(Math.max(0, empty))
   const [moving, move] = useState(false)
@@ -72,11 +75,17 @@ export function Review({ template, booth, warning, dismiss, shoot, gallery, next
   return (
     <main className="arrange">
       <h1>Cek fotomu</h1>
-      <FrameView template={template} slots={slots} highlight={[selected]} select={pick} />
+      <FrameView
+        template={template}
+        slots={slots}
+        edits={state.edits}
+        highlight={targets(state, selected)}
+        select={pick}
+      />
       <div className="arrange-tools">
         <p role="status">
           {moving
-            ? 'Pilih tujuan di bingkai.'
+            ? 'Pilih tujuan. Pasangan aktif ikut berpindah.'
             : 'Slot ' +
               (selected + 1) +
               ' dari ' +
@@ -84,6 +93,19 @@ export function Review({ template, booth, warning, dismiss, shoot, gallery, next
               ' · ' +
               (missing ? missing + ' kosong' : 'Lengkap!')}
         </p>
+        <select
+          className="slot-select"
+          aria-label="Pilih slot"
+          value={selected}
+          onChange={(e) => pick(Number(e.target.value))}
+        >
+          {slots.map((p, i) => (
+            <option key={i} value={i}>
+              Slot {i + 1} · {p ? 'Terisi' : 'Kosong'}
+            </option>
+          ))}
+        </select>
+        <LinkControl booth={booth} template={template} index={selected} />
         <div className="actions">
           <button onClick={() => shoot(selected)}>
             {filled ? <RefreshCw /> : <Camera />}
@@ -157,6 +179,26 @@ export function Review({ template, booth, warning, dismiss, shoot, gallery, next
             ))}
           </div>
         )}
+        <div className="actions">
+          <button
+            disabled={!state.canUndo}
+            onClick={() => {
+              move(false)
+              state.undo()
+            }}
+          >
+            Urungkan
+          </button>
+          <button
+            disabled={!state.canRedo}
+            onClick={() => {
+              move(false)
+              state.redo()
+            }}
+          >
+            Ulangi
+          </button>
+        </div>
         {missing > 0 && (
           <button className="soft" onClick={() => shoot()}>
             Lanjut foto

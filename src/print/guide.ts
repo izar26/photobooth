@@ -40,6 +40,8 @@ export async function guide(id: Layout): Promise<Blob> {
       ),
     ),
   )
+  ctx.fillStyle = '#4b2c22'
+  ctx.font = 'bold 26px Nunito,sans-serif'
   ctx.strokeStyle = '#74574a'
   ctx.setLineDash([12, 8])
   ctx.strokeRect(0.5, top + 0.5, width - 1, height - top - 1)

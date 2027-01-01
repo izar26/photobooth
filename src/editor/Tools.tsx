@@ -1,3 +1,6 @@
+import { LinkControl } from '../session/LinkControl'
+import type { BoothStore } from '../session/store'
+import type { Template } from '../print/catalog'
 import { hitSlot, slotMatrix } from '../print/geometry'
 import { useRef, useState, type PointerEvent } from 'react'
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Trash2 } from 'lucide-react'
@@ -14,11 +17,15 @@ let serial = 0
 const unique = () => String(++serial)
 const labels = ['Bunga', 'Hati', 'Bintang', 'Ceri', 'Pita', 'Senyum']
 export function Tools({
+  booth,
+  template,
   doc,
   commit,
   preview,
   stage,
 }: {
+  booth: BoothStore
+  template: Template
   doc: Composition
   commit: (next: Edits) => void
   preview: (next: Edits | null) => void
@@ -187,6 +194,7 @@ export function Tools({
             <label>
               Filter
               <select
+                aria-label="Filter"
                 value={e.filter}
                 onChange={(ev) => commit({ ...e, filter: ev.target.value as Edits['filter'] })}
               >
@@ -219,6 +227,28 @@ export function Tools({
                 <option key={i} value={i}>
                   Foto {i + 1}
                 </option>
+              ))}
+            </select>
+          </label>
+          <LinkControl booth={booth} template={template} index={pose} />
+          <label>
+            Efek foto ini
+            <select
+              aria-label="Efek foto ini"
+              value={e.filters[photo.id] ?? ''}
+              onChange={(ev) =>
+                commit({
+                  ...e,
+                  filters: {
+                    ...e.filters,
+                    [photo.id]: (ev.target.value || undefined) as Edits['filter'] | undefined,
+                  },
+                })
+              }
+            >
+              <option value="">Ikuti semua foto</option>
+              {['Asli', 'Hangat', 'Hitam Putih'].map((f) => (
+                <option key={f}>{f}</option>
               ))}
             </select>
           </label>

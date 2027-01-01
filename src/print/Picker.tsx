@@ -1,16 +1,20 @@
 import { useState, useRef, useEffect } from 'react'
-import { Check, Download, ImagePlus } from 'lucide-react'
+import { Download, ImagePlus } from 'lucide-react'
 import { frames, checkFrame } from './frames'
 import { layout, type Layout } from './layout'
 import { guide } from './guide'
 import './picker.css'
 
 export function Picker({
+  theme,
+  changeFrame,
   id,
   active,
   choose,
   pending,
 }: {
+  theme: string
+  changeFrame: () => void
   pending: (value: boolean) => void
   id: Layout
   active: string
@@ -25,6 +29,7 @@ export function Picker({
     },
     [],
   )
+  const current = frames.find((f) => f.id === theme)!
   const { width, height } = layout(id)
   async function upload(file: File) {
     const token = ++sequence.current
@@ -60,25 +65,24 @@ export function Picker({
   }
   return (
     <fieldset disabled={busy} className="picker">
-      <div className={id === 'ticket' ? 'themes ticket-themes' : 'themes'}>
-        {frames
-          .filter((f) => f.art[id])
-          .map((f) => (
-            <button
-              key={f.id}
-              aria-pressed={active === f.id}
-              onClick={() => {
-                setError('')
-                choose(f.id, null, f.paper)
-              }}
-            >
-              <span className={f.id}>
-                <img src={f.preview} alt="" />
-                {active === f.id && <Check size={24} />}
-              </span>
-              {f.name}
-            </button>
-          ))}
+      <div className="current-frame">
+        <img src={current.preview} alt="" />
+        {active === 'custom' ? (
+          <button
+            className="soft"
+            onClick={() => {
+              setError('')
+              choose(current.id, null, current.paper)
+            }}
+          >
+            {current.name}
+          </button>
+        ) : (
+          <strong>{current.name}</strong>
+        )}
+        <button className="soft" onClick={changeFrame}>
+          Ganti bingkai
+        </button>
       </div>
       <div className="actions">
         <label>

@@ -1,16 +1,17 @@
-import { history } from './editor/history'
-import { initialEdits } from './editor/model'
+import { createAlbum, type Entry } from './session/drafts'
+import { Catalog } from './print/Catalog'
+import { layout } from './print/layout'
+import { targets } from './session/links'
 import type { Photo } from './session/store'
 
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, Camera, CircleHelp, LockKeyhole, X } from 'lucide-react'
 import { Studio } from './camera/Studio'
 import { createShutter, type Shutter } from './camera/shutter'
-import { Catalog, FrameView } from './print/FrameView'
-import { remainingGroups, type Template } from './print/catalog'
+import { FrameView } from './print/FrameView'
+import { remainingGroups, groupsFor } from './print/catalog'
 import { useStore } from 'zustand'
 import { Review } from './session/Review'
-import { createBooth } from './session/store'
 
 export function Wordmark() {
   return (
@@ -57,13 +58,16 @@ function Help() {
         </form>
         <h2 id="help-title">Cara pakai</h2>
         <ol>
-          <li>Pilih bingkai favoritmu. Jumlah slot mengikuti desain.</li>
+          <li>Pilih bingkai lalu lihat pratinjaunya. Foto sama mengisi dua slot sekaligus.</li>
           <li>Izinkan akses kamera untuk berfoto atau pilih foto dari galeri.</li>
           <li>
             Tekan Selesai foto kapan saja. Isi slot kosong secara manual atau otomatis, lalu tambahkan
             hiasan.
           </li>
-          <li>Simpan foto sebelum menutup tab. Memuat ulang halaman akan menghapus sesi.</li>
+          <li>
+            Coba bingkai lain untuk memakai fotomu lagi. Simpan hasil sebelum menutup tab. Memuat ulang
+            halaman akan menghapus sesi.
+          </li>
         </ol>
       </dialog>
     </>
@@ -187,13 +191,27 @@ function Welcome({ onStart }: { onStart: () => void }) {
 }
 
 type Screen = 'shoot' | 'review' | 'edit'
-function Booth({ template, exit, shutter }: { template: Template; exit: () => void; shutter: Shutter }) {
-  const { format: id, theme } = template
-  const [booth] = useState(() => createBooth(id))
-  const { slots, pending } = useStore(booth)
+function Booth({
+  entry,
+  exit,
+  changeFrame,
+  hidden,
+  shutter,
+}: {
+  entry: Entry
+  exit: () => void
+  changeFrame: () => void
+  hidden: boolean
+  shutter: Shutter
+}) {
+  const { booth } = entry
+  const state = useStore(booth)
+  const { slots, pending } = state
+  const id = entry.template.format
+  const template = { ...entry.template, groups: groupsFor(layout(id), entry.template.mode, state.links) }
   const [retake, setRetake] = useState<number>()
-  const [book] = useState(() => history({ ...initialEdits(), frameId: theme.id, paper: theme.paper }))
-  const [screen, setScreen] = useState<Screen>('shoot')
+
+  const [screen, setScreen] = useState<Screen>(state.library.length ? 'review' : 'shoot')
   const [Editor, setEditor] = useState<typeof import('./editor/Editor').default>()
   const [warning, warn] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -201,10 +219,12 @@ function Booth({ template, exit, shutter }: { template: Template; exit: () => vo
   const epoch = useRef(0)
   const count = slots.filter(Boolean).length
   const groups = remainingGroups(template, slots)
-  const active = retake === undefined ? groups[0] : [retake]
+  const active = retake === undefined ? groups[0] : targets(state, retake)
   function restart() {
-    if (!count || window.confirm('Mulai sesi baru? Semua foto dan hiasan di sesi ini akan dihapus.')) {
-      booth.getState().reset()
+    if (
+      !state.library.length ||
+      window.confirm('Mulai sesi baru? Semua foto dan hiasan di sesi ini akan dihapus.')
+    ) {
       exit()
     }
   }
@@ -219,8 +239,20 @@ function Booth({ template, exit, shutter }: { template: Template; exit: () => vo
       setScreen('review')
       return
     }
-    restart()
+    changeFrame()
   }
+  function browse() {
+    epoch.current++
+    booth.getState().cancel()
+    setBusy(false)
+    setError('')
+    changeFrame()
+  }
+  useEffect(() => {
+    if (screen === 'edit' && !slots.every(Boolean)) setScreen('review')
+  }, [screen, slots])
+  if (hidden && screen === 'shoot') return null
+
   function review(incomplete = false) {
     setRetake(undefined)
     setScreen('review')
@@ -229,7 +261,7 @@ function Booth({ template, exit, shutter }: { template: Template; exit: () => vo
   function shot(photo: Blob) {
     const state = booth.getState()
     const group = retake === undefined ? remainingGroups(template, state.slots)[0] : [retake]
-    for (const i of group ?? []) state.put(i, photo)
+    if (group) state.put(group[0], photo)
     if (retake !== undefined || booth.getState().slots.every(Boolean)) review()
     setError('')
   }
@@ -244,7 +276,7 @@ function Booth({ template, exit, shutter }: { template: Template; exit: () => vo
         if (!group) break
         await state.propose(group[0], file)
         if (token !== epoch.current) return
-        for (const i of group.slice(1)) state.put(i, file)
+
         if (index !== undefined || booth.getState().slots.every(Boolean)) {
           review()
           break
@@ -274,7 +306,7 @@ function Booth({ template, exit, shutter }: { template: Template; exit: () => vo
     }
   }
   return (
-    <div className="landing in-studio">
+    <div hidden={hidden} style={hidden ? { display: 'none' } : undefined} className="landing in-studio">
       <header className="landing-header centered">
         <button aria-label="Kembali" onClick={back}>
           <ArrowLeft />
@@ -282,6 +314,11 @@ function Booth({ template, exit, shutter }: { template: Template; exit: () => vo
         <Wordmark />
         <Help />
       </header>
+      {!pending && screen !== 'edit' && (
+        <button className="browse" onClick={browse}>
+          Ganti bingkai
+        </button>
+      )}
       {error && (
         <p className="booth-error" role="alert">
           {error}
@@ -307,7 +344,7 @@ function Booth({ template, exit, shutter }: { template: Template; exit: () => vo
           finish={retake === undefined ? () => review(count !== slots.length) : undefined}
           preview={
             <aside className="live">
-              <FrameView template={template} slots={slots} highlight={active} />
+              <FrameView template={template} edits={state.edits} slots={slots} highlight={active} />
               <b>{template.name}</b>
               <p aria-live="polite">
                 {count}/{slots.length} terisi
@@ -317,11 +354,18 @@ function Booth({ template, exit, shutter }: { template: Template; exit: () => vo
           onFiles={(files) => load(files, retake)}
         />
       ) : screen === 'edit' && Editor && slots.every(Boolean) ? (
-        <Editor restart={restart} layout={id} photos={slots as Photo[]} book={book} />
+        <Editor
+          restart={restart}
+          layout={id}
+          photos={slots as Photo[]}
+          booth={booth}
+          template={entry.template}
+          changeFrame={browse}
+        />
       ) : (
         <fieldset className="review-wrap" disabled={busy}>
           <Review
-            template={template}
+            template={entry.template}
             booth={booth}
             warning={warning}
             dismiss={() => warn(false)}
@@ -339,37 +383,69 @@ function Booth({ template, exit, shutter }: { template: Template; exit: () => vo
   )
 }
 export function App() {
-  const [choosing, setChoosing] = useState(false)
-  const [template, choose] = useState<Template>()
+  const [album] = useState(createAlbum)
+  const [screen, show] = useState<'home' | 'catalog' | 'booth'>('home')
+  const [version, open] = useState(0)
   const [shutter, setShutter] = useState<Shutter>()
   useEffect(() => () => shutter?.dispose(), [shutter])
   useEffect(() => {
     document.title = 'klik! · Photobooth personal'
   }, [])
-  if (template && shutter)
-    return <Booth template={template} shutter={shutter} exit={() => choose(undefined)} />
+  function browse() {
+    show('catalog')
+    document.documentElement.scrollTop = 0
+  }
+  function restart() {
+    album.clear()
+    open((v) => v + 1)
+    browse()
+  }
   return (
-    <div className="landing">
-      <header className={choosing ? 'landing-header centered' : 'landing-header'}>
-        {choosing && (
-          <button aria-label="Kembali" onClick={() => setChoosing(false)}>
-            <ArrowLeft />
-          </button>
-        )}
-        <Wordmark />
-        <Help />
-      </header>
-      {choosing ? (
-        <Catalog
-          choose={(item) => {
-            if (!shutter) setShutter(createShutter())
-            choose(item)
-          }}
+    <>
+      {album.active && shutter && (
+        <Booth
+          key={version}
+          entry={album.active}
+          shutter={shutter}
+          exit={restart}
+          changeFrame={browse}
+          hidden={screen !== 'booth'}
         />
-      ) : (
-        <Welcome onStart={() => setChoosing(true)} />
       )}
-    </div>
+      {screen !== 'booth' && (
+        <div className="landing">
+          <header className={screen === 'catalog' ? 'landing-header centered' : 'landing-header'}>
+            {screen === 'catalog' && (
+              <button
+                aria-label="Kembali"
+                onClick={() =>
+                  album.active?.booth.getState().library.length ? show('booth') : show('home')
+                }
+              >
+                <ArrowLeft />
+              </button>
+            )}
+            <Wordmark />
+            <Help />
+          </header>
+          {screen === 'catalog' ? (
+            <Catalog
+              restart={restart}
+              album={album}
+              choose={(item, chosen) => {
+                if (!shutter) setShutter(createShutter())
+                album.open(item, chosen)
+                open((v) => v + 1)
+                show('booth')
+                document.documentElement.scrollTop = 0
+              }}
+            />
+          ) : (
+            <Welcome onStart={browse} />
+          )}
+        </div>
+      )}
+    </>
   )
 }
 export default App

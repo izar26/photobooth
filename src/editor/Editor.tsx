@@ -1,34 +1,40 @@
 import { Result } from '../print/Result'
 import { Tools } from './Tools'
-import { useRef, useState, useReducer } from 'react'
+import { useRef, useState } from 'react'
 import { Redo2, Undo2 } from 'lucide-react'
 import type { Composition, Edits } from './model'
-import type { history } from './history'
+import { useStore } from 'zustand'
+import type { BoothStore } from '../session/store'
+import { mirrorEdits } from '../session/links'
+import type { Template } from '../print/catalog'
 import { Scene } from './Scene'
 import { Picker } from '../print/Picker'
 import './editor.css'
 export default function Editor({
   layout,
   photos,
-  book,
+  booth,
+  template,
+  changeFrame,
   restart,
 }: {
   layout: Composition['layout']
   photos: Composition['photos']
-  book: ReturnType<typeof history>
+  booth: BoothStore
+  template: Template
+  changeFrame: () => void
   restart: () => void
 }) {
-  const [, refresh] = useReducer((n) => n + 1, 0)
+  const book = useStore(booth)
   const [importing, setImporting] = useState(false)
   const [decorating, toggle] = useState(false)
   const [draft, preview] = useState<Edits | null>(null)
   const stage = useRef<HTMLDivElement>(null)
-  const edits = draft ?? book.current,
+  const edits = draft ? mirrorEdits(book, draft) : book.edits,
     doc = { layout, photos, edits }
   function commit(next: Edits) {
     preview(null)
-    book.commit(next)
-    refresh()
+    book.edit(next)
   }
   return (
     <main className={decorating ? 'editor decorating' : 'editor'}>
@@ -43,9 +49,18 @@ export default function Editor({
       </div>
       <div className="controls">
         {decorating ? (
-          <Tools doc={doc} commit={commit} preview={preview} stage={stage} />
+          <Tools
+            booth={booth}
+            template={template}
+            doc={doc}
+            commit={commit}
+            preview={preview}
+            stage={stage}
+          />
         ) : (
           <Picker
+            theme={template.theme.id}
+            changeFrame={changeFrame}
             pending={setImporting}
             id={layout}
             active={edits.frameId}
@@ -61,7 +76,7 @@ export default function Editor({
             aria-label="Urungkan"
             onClick={() => {
               book.undo()
-              refresh()
+              preview(null)
             }}
           >
             <Undo2 />
@@ -71,14 +86,16 @@ export default function Editor({
             aria-label="Ulangi"
             onClick={() => {
               book.redo()
-              refresh()
+              preview(null)
             }}
           >
             <Redo2 />
           </button>
         </fieldset>
         {importing ? <p role="status">Memeriksa bingkai…</p> : null}
-        {!decorating && <Result disabled={importing} doc={doc} restart={restart} />}
+        {!decorating && (
+          <Result changeFrame={changeFrame} disabled={importing} doc={doc} restart={restart} />
+        )}
       </div>
     </main>
   )

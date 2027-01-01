@@ -205,3 +205,52 @@ dialog.missing {
     gap: 10px;
   }
 }
+.slot-select {
+  display: none;
+}
+.actions button:disabled {
+  opacity: 0.46;
+}
+.sync[aria-pressed='true'] {
+  background: #f2e6fa;
+  border-color: #9671b5;
+}
+.sync b {
+  font-size: 13px;
+  padding: 2px 8px;
+  border-radius: 16px;
+  background: white;
+}
+.versions {
+  display: flex;
+  gap: 12px;
+}
+.versions button {
+  flex: 1;
+  min-width: 0;
+}
+.version-photo {
+  overflow: hidden;
+  aspect-ratio: 1.4;
+}
+.version-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.versions small {
+  display: block;
+}
+@media (max-width: 720px), (max-height: 610px) {
+  .slot-select {
+    display: block;
+    font-weight: 800;
+    min-height: 44px;
+    padding: 4px 14px;
+    border-radius: 18px;
+    border: 1px solid #ae9985;
+  }
+  .arrange-tools > p {
+    font-size: 14px;
+  }
+}
