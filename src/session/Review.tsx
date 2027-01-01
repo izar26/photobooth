@@ -10,6 +10,10 @@ import {
   ArrowLeftRight,
   Copy,
   Sparkles,
+  Undo2,
+  Redo2,
+  Check,
+  ChevronDown,
 } from 'lucide-react'
 import { useStore } from 'zustand'
 import type { BoothStore } from './store'
@@ -40,7 +44,7 @@ export function Review({ template, booth, warning, dismiss, shoot, gallery, next
     else dialog.current?.close()
   }, [warning])
   function pick(i: number) {
-    if (moving) swap(selected, i)
+    if (moving && selected !== i) swap(selected, i)
     select(i)
     move(false)
     copy(false)
@@ -83,35 +87,70 @@ export function Review({ template, booth, warning, dismiss, shoot, gallery, next
         select={pick}
       />
       <div className="arrange-tools">
-        <p role="status">
-          {moving
-            ? 'Pilih tujuan. Pasangan aktif ikut berpindah.'
-            : 'Slot ' +
-              (selected + 1) +
-              ' dari ' +
-              slots.length +
-              ' · ' +
-              (missing ? missing + ' kosong' : 'Lengkap!')}
-        </p>
-        <select
-          className="slot-select"
-          aria-label="Pilih slot"
-          value={selected}
-          onChange={(e) => pick(Number(e.target.value))}
-        >
-          {slots.map((p, i) => (
-            <option key={i} value={i}>
-              Slot {i + 1} · {p ? 'Terisi' : 'Kosong'}
-            </option>
-          ))}
-        </select>
-        <LinkControl booth={booth} template={template} index={selected} />
-        <div className="actions">
+        <div className="slot-toolbar">
+          <label className="slot-picker">
+            Slot{' '}
+            {targets(state, selected)
+              .map((i) => i + 1)
+              .join(' + ')}{' '}
+            <ChevronDown size={16} />
+            <select
+              className="slot-select"
+              aria-label={moving ? 'Tujuan tukar' : 'Pilih slot'}
+              value={selected}
+              onChange={(e) => pick(Number(e.target.value))}
+            >
+              {slots.map((p, i) => (
+                <option key={i} value={i}>
+                  Slot {i + 1} · {p ? 'Terisi' : 'Kosong'}
+                </option>
+              ))}
+            </select>
+          </label>
+          <span role="status">
+            {missing ? (
+              missing + ' kosong'
+            ) : (
+              <>
+                <Check size={16} /> Lengkap
+              </>
+            )}
+          </span>
+          <button
+            disabled={!state.canUndo}
+            aria-label="Urungkan"
+            title="Urungkan"
+            onClick={() => {
+              pick(selected)
+              state.undo()
+            }}
+          >
+            <Undo2 size={20} />
+          </button>
+          <button
+            disabled={!state.canRedo}
+            aria-label="Ulangi"
+            title="Ulangi"
+            onClick={() => {
+              pick(selected)
+              state.redo()
+            }}
+          >
+            <Redo2 size={20} />
+          </button>
+        </div>
+        {moving && (
+          <p role="status">
+            Pilih slot tujuan di bingkai atau lewat menu slot.
+            {state.links.length > 0 && ' Pasangan aktif ikut berpindah.'}
+          </p>
+        )}
+        <div className="slot-actions">
           <button onClick={() => shoot(selected)}>
             {filled ? <RefreshCw /> : <Camera />}
             {filled ? 'Foto ulang' : 'Ambil foto'}
           </button>
-          <label>
+          <label className="gallery-input">
             <Images />
             Galeri
             <input
@@ -124,7 +163,21 @@ export function Review({ template, booth, warning, dismiss, shoot, gallery, next
               }}
             />
           </label>
-          {filled && (
+          {!!library.length && (
+            <button
+              aria-label="Gunakan foto sebelumnya"
+              title="Gunakan foto sebelumnya"
+              onClick={() => {
+                copy(!copying)
+                move(false)
+              }}
+              aria-expanded={copying}
+            >
+              <Copy size={18} />
+              Salin
+            </button>
+          )}
+          {filled && slots.length > 1 && (
             <button
               onClick={() => {
                 move(!moving)
@@ -143,24 +196,11 @@ export function Review({ template, booth, warning, dismiss, shoot, gallery, next
                 remove(selected)
               }}
             >
-              <Trash2 />
+              <Trash2 className="delete-icon" />
               Hapus
             </button>
           )}
         </div>
-        {!!library.length && (
-          <button
-            className="soft"
-            onClick={() => {
-              copy(!copying)
-              move(false)
-            }}
-            aria-expanded={copying}
-          >
-            <Copy size={18} />
-            Gunakan foto sebelumnya
-          </button>
-        )}
         {copying && (
           <div className="library">
             {library.map((source, i) => (
@@ -179,41 +219,24 @@ export function Review({ template, booth, warning, dismiss, shoot, gallery, next
             ))}
           </div>
         )}
-        <div className="actions">
+        <LinkControl booth={booth} template={template} index={selected} />
+        <div className="review-next">
+          {missing > 0 && (
+            <button className="soft" onClick={() => shoot()}>
+              Lanjut foto
+            </button>
+          )}
           <button
-            disabled={!state.canUndo}
+            className="primary"
             onClick={() => {
               move(false)
-              state.undo()
+              copy(false)
+              next()
             }}
           >
-            Urungkan
-          </button>
-          <button
-            disabled={!state.canRedo}
-            onClick={() => {
-              move(false)
-              state.redo()
-            }}
-          >
-            Ulangi
+            Lanjut ke editor <ArrowRight />
           </button>
         </div>
-        {missing > 0 && (
-          <button className="soft" onClick={() => shoot()}>
-            Lanjut foto
-          </button>
-        )}
-        <button
-          className="primary"
-          onClick={() => {
-            move(false)
-            copy(false)
-            next()
-          }}
-        >
-          Lanjut ke editor <ArrowRight />
-        </button>
       </div>
       <dialog
         ref={dialog}

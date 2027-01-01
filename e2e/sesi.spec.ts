@@ -21,7 +21,7 @@ for (const mode of ['Auto', 'Manual'])
           await expect(page.getByText('Pose ' + i + ' dari ' + n)).toBeVisible()
           await click('Mulai foto')
         }
-      await expect(page.getByText('Cek fotomu')).toBeVisible({ timeout: 35000 })
+      await expect(page.getByRole('heading', { name: 'Cek fotomu' })).toBeVisible({ timeout: 35000 })
       expect(await page.locator('.arrange .frame-cell.filled img').count()).toBe(n)
       expect(await page.evaluate(() => (window as any).sounds)).toBe(mute ? 0 : n)
       await click('Foto ulang')

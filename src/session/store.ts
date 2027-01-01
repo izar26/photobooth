@@ -25,6 +25,13 @@ type State = Draft & {
   canUndo: boolean
   canRedo: boolean
 }
+export async function validatePhoto(file: Blob) {
+  if (!['image/jpeg', 'image/png'].includes(file.type) || !file.size)
+    throw Error('Pilih gambar JPEG atau PNG.')
+  const image = await createImageBitmap(file)
+  image.close()
+}
+
 export function createBooth(id: Layout, t?: Template, seed: (Blob | null)[] = []) {
   const geometry = layout(id)
   let serial = 0,
@@ -106,10 +113,7 @@ export function createBooth(id: Layout, t?: Template, seed: (Blob | null)[] = []
       },
       async propose(index, file) {
         const token = ++revision
-        if (!['image/jpeg', 'image/png'].includes(file.type) || !file.size)
-          throw Error('Pilih gambar JPEG atau PNG.')
-        const image = await createImageBitmap(file)
-        image.close()
+        await validatePhoto(file)
         if (token === revision) get().put(index, file)
       },
       cancel() {

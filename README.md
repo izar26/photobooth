@@ -2,6 +2,8 @@
 
 Tekan **Mulai foto** dan pilih salah satu dari sembilan bingkai. Pratinjau muncul sebelum izin kamera diminta. Simpan bingkai favorit lewat ikon hati. Jika desain memiliki pasangan, pilih **Berbeda** atau **Foto sama**. Sweet Days mengisi lima slot dalam tiga jepretan saat dipasangkan. With Love memakai satu foto.
 
+Dari pratinjau, tekan **Pilih dari galeri** untuk langsung mengisi bingkai tanpa izin kamera. Jika jumlah foto kurang, pilih slot kosong di **Cek fotomu**. Tekan **Salin** untuk memakai ulang foto sesi, **Galeri** untuk menambahkan gambar, atau **Lanjut foto** untuk membuka kamera.
+
 Setiap jepretan atau gambar JPEG/PNG dari galeri mengisi slot yang ditandai. Tekan **Selesai foto** kapan saja. Gunakan **Isi manual** untuk memilih dari kamera, galeri atau koleksi sesi. **Isi otomatis** mengisi slot kosong dari foto yang sudah terpasang. Semua slot wajib terisi sebelum masuk editor.
 
 **Sinkronkan salinan** mengatur foto ulang, penggantian, hapus, crop dan efek per foto untuk satu pasangan. Matikan untuk mengedit masing-masing. Bila dua versi berbeda disambungkan kembali, pilih versi yang ingin dipakai.

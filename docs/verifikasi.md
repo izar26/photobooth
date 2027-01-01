@@ -19,6 +19,13 @@ Node 24, Vite, Vitest dan Playwright di Linux. Untuk WebKit pada komputer Cloud 
 - Pembandingan piksel kiri dan kanan pada PNG Theater Ticket 2400 × 1800. Kembali ke satu hasil memulihkan lebar 1200. Uji Single memeriksa ukuran 1200 × 1500.
 - Deteksi sentuh dan peta area terlihat untuk slot berbentuk elips yang diputar di atas slot persegi.
 
+## Galeri dan tampilan layar kecil
+- Dari pratinjau Sweet Days dengan **Foto sama**, tiga gambar mengisi lima slot. Koleksi tetap berisi tiga gambar. Pilihan yang melebihi batas atau berisi file rusak bisa diperbaiki sebelum masuk ke sesi.
+- Pada Theater Ticket, enam gambar galeri menyisakan dua slot. **Lanjut ke editor** menampilkan peringatan dan **Isi otomatis** melengkapi kedua slot tanpa meminta izin kamera.
+- Pada With Love, membatalkan kamera lalu memilih gambar langsung dari galeri mengisi satu slot. Pengguna bisa menghapus foto lalu mengurungkan penghapusan. Opsi tukar hanya muncul untuk bingkai dengan lebih dari satu slot.
+- Chromium dan WebKit memeriksa proporsi pratinjau serta posisi tombol **Selesai foto** pada layar tegak 320 × 640 dan 390 × 844 serta mendatar 667 × 375 dan 844 × 390.
+- Pada alur Sweet Days di Chromium, tombol **Lanjut ke editor** dan **Simpan foto** terlihat tanpa menggulir pada 320 × 640, 375 × 667, 390 × 844, 768 × 1024 dan 1440 × 900 saat panel hiasan ditutup.
+
 ## Masih perlu pengujian fisik
 Perangkat uji tidak memiliki kamera fisik. Cek izin dan perpindahan kamera Safari iPhone serta Chrome Android, cabut webcam USB ketika menghitung mundur di laptop, dengarkan volume delapan jepretan, dan uji berbagi ke galeri tujuan. Tes WebKit Linux tidak mewakili seluruh perilaku Safari iOS.
 

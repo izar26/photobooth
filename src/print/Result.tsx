@@ -142,8 +142,10 @@ export function Result({
           >
             Coba bingkai lain
           </button>
-          <button onClick={restart}>Mulai sesi baru</button>
         </div>
+        <button className="new-session" onClick={restart}>
+          Mulai sesi baru
+        </button>
       </dialog>
     </>
   )

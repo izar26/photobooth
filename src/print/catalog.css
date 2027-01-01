@@ -205,7 +205,7 @@ body:has(.frame-dialog[open]) {
     margin: auto;
   }
   .frame-dialog .frame-sample {
-    height: min(42dvh, 400px, 108vw);
+    height: clamp(145px, 94dvh - 372px, min(42dvh, 400px, 108vw));
   }
   .frame-dialog h2 {
     font-size: 26px;
@@ -253,4 +253,24 @@ body:has(.frame-dialog[open]) {
 .catalog small {
   display: block;
   margin-top: 12px;
+}
+.preview-gallery {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  margin-top: 10px;
+  font-weight: 850;
+}
+.draft-label {
+  position: absolute;
+  top: 12px;
+  left: 10px;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 800;
 }

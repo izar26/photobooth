@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Heart } from 'lucide-react'
-import { catalog, type Template } from './catalog'
+import { catalog, inMode, type Template } from './catalog'
 import { FrameView } from './FrameView'
 import { FramePreview, type Choose } from './FramePreview'
 import { layout } from './layout'
@@ -48,22 +48,25 @@ export function Catalog({
       </div>
       <div className="frame-shelf">
         {list.map((t) => {
+          const draft = album.modes.get(t.id)
           const fav = favorites.includes(t.id)
-          const label = t.name + ' ' + layout(t.format).slots.length + ' slot'
+          const { slots, pairs } = layout(t.format)
+          const label = t.name + ' ' + slots.length + ' slot'
           return (
             <article key={t.id}>
-              <button
-                className="design"
-                aria-label={label}
-                onClick={() => show(album.modes.get(t.id) ?? t)}
-              >
+              <button className="design" aria-label={label} onClick={() => show(draft ?? t)}>
                 <div className={'frame-sample sample-' + t.theme.id}>
                   <FrameView template={t} />
+                  {draft && album.plan(draft).saved?.booth.getState().slots.some(Boolean) && (
+                    <span className="draft-label">Draf</span>
+                  )}
                 </div>
                 <strong>{t.name}</strong>
                 <span>
-                  {layout(t.format).slots.length} slot
-                  {layout(t.format).pairs.length ? ' · Bisa berpasangan' : ''}
+                  {slots.length} slot
+                  {pairs.length
+                    ? ' · ' + inMode(t, 'same').groups.length + ' atau ' + slots.length + ' foto'
+                    : ''}
                 </span>
               </button>
               <button

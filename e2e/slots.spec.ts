@@ -36,7 +36,7 @@ test('tanpa foto wajib pilih manual', async ({ page }) => {
 test('Studio Mono dengan Foto sama memasang dua salinan per foto', async ({ page }) => {
   await gallery(page, 8, 4, 'Studio Mono', true)
   await expect(page.locator('.arrange .filled')).toHaveCount(8)
-  await page.getByText('Gunakan foto sebelumnya').click()
+  await page.getByRole('button', { name: 'Gunakan foto sebelumnya' }).click()
   await expect(page.locator('.library button')).toHaveCount(4)
 })
 test('kamera mengisi bingkai langsung, bisa selesai saat hitung mundur', async ({ page }) => {

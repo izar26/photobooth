@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { type CSSProperties, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
   Camera,
   Check,
@@ -172,6 +172,7 @@ export function Studio({
   target,
 }: StudioProps) {
   const { slots } = layout(id)
+  const slot = slots[retake ?? target ?? 0]
   const [taken, setTaken] = useState(0)
   const filled = count ?? taken
   const remaining = retake === undefined ? (shotsLeft ?? slots.length - filled) : 1
@@ -249,10 +250,7 @@ export function Studio({
             ? 'Slot ' + (retake + 1) + ' dari ' + slots.length
             : 'Pose ' + (pose ?? filled + 1) + ' dari ' + (poseCount ?? slots.length)}
         </h1>
-        <div
-          className="viewfinder"
-          style={{ aspectRatio: slots[retake ?? target ?? 0].w / slots[retake ?? target ?? 0].h }}
-        >
+        <div className="viewfinder" style={{ '--ratio': slot.w / slot.h } as CSSProperties}>
           <video
             ref={video}
             aria-label="Pratinjau kamera"
@@ -277,20 +275,8 @@ export function Studio({
       </section>
       {preview}
       <div className="camera-tools">
-        {finish && (
-          <button
-            className="soft finish-shoot"
-            disabled={busy || tick === 0}
-            onClick={() => {
-              pause()
-              finish()
-            }}
-          >
-            Selesai foto
-          </button>
-        )}
-        {status === 'live' ? (
-          <>
+        <div className="capture-actions">
+          {status === 'live' && (
             <button
               disabled={busy}
               className="primary studio-start"
@@ -310,6 +296,46 @@ export function Studio({
                     ? 'Ulangi foto'
                     : 'Mulai foto'}
             </button>
+          )}
+          <label className={status === 'live' ? 'gallery-input' : 'gallery-input primary'}>
+            <Images aria-hidden /> Pilih dari galeri
+            <input
+              multiple={retake === undefined}
+              disabled={running || busy}
+              type="file"
+              accept="image/jpeg,image/png"
+              onChange={(event) => {
+                const files = Array.from(event.target.files ?? [])
+                const file = files[0]
+                event.target.value = ''
+                if (file) {
+                  if (onFiles) onFiles(files)
+                  else if (onFile) onFile(file)
+                  else setFilename(file.name)
+                }
+              }}
+            />
+          </label>
+          {status !== 'live' && status !== 'opening' && (
+            <button className="camera-retry" onClick={() => switchCamera('user')}>
+              <RefreshCw aria-hidden size={18} /> Coba lagi
+            </button>
+          )}
+          {finish && (
+            <button
+              className="soft finish-shoot"
+              disabled={busy || tick === 0}
+              onClick={() => {
+                pause()
+                finish()
+              }}
+            >
+              Selesai foto
+            </button>
+          )}
+        </div>
+        {status === 'live' && (
+          <>
             {failed && <p role="alert">Foto gagal diambil. Periksa kamera lalu tekan Lanjut.</p>}
             <button
               className="show-settings"
@@ -387,32 +413,7 @@ export function Studio({
               </div>
             </fieldset>
           </>
-        ) : (
-          status !== 'opening' && (
-            <button className="camera-retry" onClick={() => switchCamera('user')}>
-              <RefreshCw aria-hidden size={18} /> Coba lagi
-            </button>
-          )
         )}
-        <label className={status === 'live' ? 'gallery-input' : 'gallery-input primary'}>
-          <Images aria-hidden /> Pilih dari galeri
-          <input
-            multiple={retake === undefined}
-            disabled={running || busy}
-            type="file"
-            accept="image/jpeg,image/png"
-            onChange={(event) => {
-              const files = Array.from(event.target.files ?? [])
-              const file = files[0]
-              event.target.value = ''
-              if (file) {
-                if (onFiles) onFiles(files)
-                else if (onFile) onFile(file)
-                else setFilename(file.name)
-              }
-            }}
-          />
-        </label>
         {filename && <p>{filename}</p>}
       </div>
     </main>

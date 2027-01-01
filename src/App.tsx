@@ -5,7 +5,7 @@ import { targets } from './session/links'
 import type { Photo } from './session/store'
 
 import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, Camera, CircleHelp, LockKeyhole, X } from 'lucide-react'
+import { ArrowLeft, LayoutTemplate, Camera, CircleHelp, LockKeyhole, X } from 'lucide-react'
 import { Studio } from './camera/Studio'
 import { createShutter, type Shutter } from './camera/shutter'
 import { FrameView } from './print/FrameView'
@@ -59,10 +59,13 @@ function Help() {
         <h2 id="help-title">Cara pakai</h2>
         <ol>
           <li>Pilih bingkai lalu lihat pratinjaunya. Foto sama mengisi dua slot sekaligus.</li>
-          <li>Izinkan akses kamera untuk berfoto atau pilih foto dari galeri.</li>
           <li>
-            Tekan Selesai foto kapan saja. Isi slot kosong secara manual atau otomatis, lalu tambahkan
-            hiasan.
+            Tekan Mulai foto untuk memakai kamera, atau Pilih dari galeri untuk memakai foto yang sudah
+            ada.
+          </li>
+          <li>
+            Tekan Selesai foto kapan saja. Di layar Cek fotomu, pilih slot lalu tekan Salin untuk memakai
+            foto sebelumnya. Kamu juga bisa mengisi slot kosong secara otomatis.
           </li>
           <li>
             Coba bingkai lain untuk memakai fotomu lagi. Simpan hasil sebelum menutup tab. Memuat ulang
@@ -251,6 +254,9 @@ function Booth({
   useEffect(() => {
     if (screen === 'edit' && !slots.every(Boolean)) setScreen('review')
   }, [screen, slots])
+  useEffect(() => {
+    if (!hidden) document.documentElement.scrollTop = 0
+  }, [hidden, screen, pending])
   if (hidden && screen === 'shoot') return null
 
   function review(incomplete = false) {
@@ -312,13 +318,16 @@ function Booth({
           <ArrowLeft />
         </button>
         <Wordmark />
-        <Help />
+        <div className="header-actions">
+          {!pending && screen !== 'edit' && (
+            <button className="browse" aria-label="Ganti bingkai" title="Ganti bingkai" onClick={browse}>
+              <LayoutTemplate size={21} />
+              <span>Ganti bingkai</span>
+            </button>
+          )}
+          <Help />
+        </div>
       </header>
-      {!pending && screen !== 'edit' && (
-        <button className="browse" onClick={browse}>
-          Ganti bingkai
-        </button>
-      )}
       {error && (
         <p className="booth-error" role="alert">
           {error}

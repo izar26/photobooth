@@ -30,8 +30,11 @@ export function createAlbum() {
     if (!saved && needsChoice && !chosen) throw Error('Pilih foto untuk bingkai ini.')
     current?.booth.getState().cancel()
     const library = current?.booth.getState().library ?? []
-    const entry = saved ?? { template: t, booth: createBooth(t.format, t, chosen ?? seed) }
-    entry.booth.setState({ library })
+    // A gallery import can replace an empty draft left by a cancelled camera session.
+    const importing = !library.length && chosen?.length
+    const entry =
+      saved && !importing ? saved : { template: t, booth: createBooth(t.format, t, chosen ?? seed) }
+    entry.booth.setState({ library: importing ? [...new Set(chosen)] : library })
     drafts.set(draftKey(t), entry)
     modes.set(t.id, t)
     current = entry

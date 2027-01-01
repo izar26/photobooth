@@ -70,7 +70,7 @@
 @media (max-width: 760px) {
   .editor {
     grid-template-columns: 100%;
-    gap: 14px;
+    gap: clamp(6px, 1.2svh, 14px);
     padding-block: 10px;
   }
   .editor h1 {
@@ -78,11 +78,11 @@
   }
   .paper-area {
     grid-row: auto;
-    width: min(80%, 30svh);
+    width: min(80%, 28svh);
     margin: 10px auto 4px;
   }
   .paper-area.strip {
-    width: min(52%, 15svh);
+    width: min(52%, 14svh);
   }
   .printer {
     top: -14px;
@@ -163,4 +163,29 @@
       transform: translateY(-100%);
     }
   }
+}
+.new-session {
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (max-height: 700px) {
+  .output img {
+    max-height: 34svh;
+  }
+  .print-dialog {
+    padding: 14px;
+  }
+}
+.controls .actions .decorate-toggle:not(.primary) {
+  background: #f2e3ff;
+  border-color: #a07fb9;
+  flex: 1;
+  max-width: 240px;
+}
+.controls .actions .decorate-toggle:hover {
+  background: #e5cbfb;
 }

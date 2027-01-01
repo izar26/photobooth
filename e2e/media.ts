@@ -29,7 +29,8 @@ export async function gallery(page: Page, n = 8, fill = n, frame = 'Lilac Doodle
       buffer: Buffer.from(b, 'base64'),
     })),
   )
-  if (fill === n || (same && fill === 4)) await expect(page.getByText('Cek fotomu')).toBeVisible()
+  if (fill === n || (same && fill === 4))
+    await expect(page.getByRole('heading', { name: 'Cek fotomu' })).toBeVisible()
 }
 export async function png(page: Page) {
   await page.getByRole('button', { name: 'Simpan foto' }).click()

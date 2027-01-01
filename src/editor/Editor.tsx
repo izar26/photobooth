@@ -1,7 +1,7 @@
 import { Result } from '../print/Result'
 import { Tools } from './Tools'
 import { useRef, useState } from 'react'
-import { Redo2, Undo2 } from 'lucide-react'
+import { Redo2, Undo2, Palette, Check } from 'lucide-react'
 import type { Composition, Edits } from './model'
 import { useStore } from 'zustand'
 import type { BoothStore } from '../session/store'
@@ -70,7 +70,10 @@ export default function Editor({
           />
         )}
         <fieldset className="actions" disabled={importing}>
-          <button onClick={() => toggle(!decorating)}>{decorating ? 'Selesai menghias' : 'Hias'}</button>
+          <button className="decorate-toggle" onClick={() => toggle(!decorating)}>
+            {decorating ? <Check /> : <Palette />}
+            {decorating ? 'Selesai menghias' : 'Hias'}
+          </button>
           <button
             disabled={!book.canUndo}
             aria-label="Urungkan"
