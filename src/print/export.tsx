@@ -49,7 +49,7 @@ async function encodePng(out: HTMLCanvasElement) {
     out.toBlob((b) => (b ? resolve(b) : reject(Error('PNG'))), 'image/png'),
   )
 }
-export async function renderPng(doc: Composition): Promise<File> {
+export async function renderPng(doc: Composition, copies: 1 | 2 = 1): Promise<File> {
   const { width, height, slots } = layout(doc.layout)
   if (doc.photos.length !== slots.length || slots.some((_, i) => !doc.photos[i]))
     throw Error('Lengkapi semua slot.')
@@ -70,7 +70,17 @@ export async function renderPng(doc: Composition): Promise<File> {
       ),
     )
     const out = stage.current!.toCanvas({ pixelRatio: 1 })
-    const data = await encodePng(out)
+    let target = out
+    if (copies === 2) {
+      target = document.createElement('canvas')
+      target.width = width * 2
+      target.height = height
+      const ctx = target.getContext('2d')
+      if (!ctx) throw Error('PNG')
+      ctx.drawImage(out, 0, 0)
+      ctx.drawImage(out, width, 0)
+    }
+    const data = await encodePng(target)
     return new File([data], 'klik-' + doc.layout + '-' + Date.now() + '.png', { type: 'image/png' })
   } finally {
     root.unmount()

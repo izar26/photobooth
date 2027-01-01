@@ -1,86 +1,119 @@
 import { useEffect, useRef, useState } from 'react'
-import { Download, Share2 } from 'lucide-react'
-import { motion, useReducedMotion } from 'motion/react'
+import { Download, Share2, Check } from 'lucide-react'
 import { prepare, renderPng, shareFile } from './export'
 import type { Composition } from '../editor/model'
-
 export function Result({
   doc,
   restart,
   disabled,
+  changeFrame,
 }: {
   doc: Composition
   restart: () => void
   disabled: boolean
+  changeFrame: () => void
 }) {
   const [queue] = useState(prepare)
-  const [failed, error] = useState(false)
-  const [busy, loading] = useState(false)
-  const [file, setFile] = useState<File>()
-  const [url, setUrl] = useState('')
+  const [failed, error] = useState('')
+  const [copies, set] = useState<1 | 2>(1)
+  const [result, show] = useState<{ file: File; url: string }>()
   const dialog = useRef<HTMLDialogElement>(null)
-  const reduce = useReducedMotion()
+  const [open, toggle] = useState(false)
   useEffect(() => {
-    loading(false)
-    return () => queue.cancel()
-  }, [queue, doc.edits, disabled])
-  useEffect(() => {
-    if (!file) return
-    const src = URL.createObjectURL(file)
-    setUrl(src)
+    if (!open) return
     dialog.current?.showModal()
-    return () => URL.revokeObjectURL(src)
-  }, [file])
-  async function save() {
-    error(false)
-    loading(true)
-    try {
-      const result = await queue.run(renderPng(doc))
-      if (result) setFile(result)
-    } catch {
-      error(true)
-    } finally {
-      loading(false)
+    let active = true,
+      url = ''
+    show(undefined)
+    error('')
+    queue
+      .run(renderPng(doc, copies))
+      .then((file) => {
+        if (active && file) {
+          url = URL.createObjectURL(file)
+          show({ file, url })
+        }
+      })
+      .catch(() => {
+        if (active)
+          error(
+            copies === 2
+              ? 'Dua hasil gagal dibuat. Coba satu hasil.'
+              : 'Foto gagal disimpan. Coba simpan lagi.',
+          )
+      })
+    return () => {
+      active = false
+      queue.cancel()
+      if (url) URL.revokeObjectURL(url)
     }
+  }, [queue, open, copies, doc.edits, doc.photos])
+  function close() {
+    dialog.current?.close()
+    toggle(false)
+    show(undefined)
+    error('')
   }
   return (
     <>
-      <button className="primary" disabled={busy || disabled} onClick={save}>
+      <button
+        className="primary"
+        disabled={disabled}
+        onClick={() => {
+          set(1)
+          toggle(true)
+        }}
+      >
         <Download />
-        {busy ? 'Menyiapkan PNG…' : 'Simpan foto'}
+        Simpan foto
       </button>
-      {failed && <p role="alert">Foto gagal disimpan. Coba simpan lagi.</p>}
       <dialog
         className="print-dialog"
         aria-label="Hasil foto"
         ref={dialog}
-        onClose={() => {
-          setFile(undefined)
-          setUrl('')
+        onCancel={(e) => {
+          e.preventDefault()
+          close()
         }}
       >
-        {file && (
+        <h2>{result ? 'Siap disimpan!' : 'Hasil fotomu'}</h2>
+        <div className="segments" role="group" aria-label="Jumlah hasil">
+          {([1, 2] as const).map((n) => (
+            <button
+              key={n}
+              aria-pressed={copies === n}
+              onClick={() => {
+                if (n !== copies) {
+                  queue.cancel()
+                  show(undefined)
+                  set(n)
+                }
+              }}
+            >
+              {n === copies && <Check size={16} />}
+              {n} hasil
+            </button>
+          ))}
+        </div>
+        <small>
+          {copies} lembar{doc.layout === 'ticket' ? ' berisi ' + copies * 2 + ' tiket' : ''} dalam satu
+          PNG
+        </small>
+        {result ? (
           <>
-            <h2>Siap disimpan!</h2>
             <div className="print-slot" />
             <div className="output">
-              <motion.img
-                src={url}
-                alt="Hasil cetakan klik!"
-                initial={reduce ? false : { y: '-100%' }}
-                animate={{ y: 0 }}
-                transition={{ duration: 1.1, ease: 'easeOut' }}
-              />
+              <img src={result.url} alt="Hasil cetakan klik!" />
             </div>
             <div className="actions">
-              <a className="primary" download={file.name} href={url}>
+              <a className="primary" download={result.file.name} href={result.url}>
                 <Download />
                 Unduh PNG
               </a>
-              {navigator.canShare?.({ files: [file] }) && (
+              {navigator.canShare?.({ files: [result.file] }) && (
                 <button
                   onClick={async () => {
-                    if ((await shareFile(file)) === 'fallback') error(true)
+                    if ((await shareFile(result.file)) === 'fallback') error('Bagikan tidak tersedia.')
                   }}
                 >
                   <Share2 />
@@ -89,18 +122,28 @@ export function Result({
               )}
             </div>
             <p>
-              {failed ? 'Bagikan tidak tersedia. ' : ''}
-              <a href={url} target="_blank" rel="noreferrer">
+              <a href={result.url} target="_blank" rel="noreferrer">
                 Buka gambar
               </a>{' '}
               untuk menyimpan manual.
             </p>
-            <div className="actions">
-              <button onClick={() => dialog.current?.close()}>Edit lagi</button>
-              <button onClick={restart}>Sesi baru</button>
-            </div>
           </>
+        ) : (
+          !failed && <p role="status">Menyiapkan PNG…</p>
         )}
+        {failed && <p role="alert">{failed}</p>}
+        <div className="actions">
+          <button onClick={close}>Edit lagi</button>
+          <button
+            onClick={() => {
+              close()
+              changeFrame()
+            }}
+          >
+            Coba bingkai lain
+          </button>
+          <button onClick={restart}>Mulai sesi baru</button>
+        </div>
       </dialog>
     </>
   )

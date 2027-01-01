@@ -21,7 +21,12 @@ for (const n of [4, 8])
     const mobile = n === 8
     await page.setViewportSize(mobile ? { width: 360, height: 800 } : { width: 1440, height: 900 })
     for (const name of ['Lilac Doodle', 'Studio Mono', 'Cherry Note']) {
-      await click(name)
+      if (name !== 'Lilac Doodle') {
+        await click('Ganti bingkai')
+        await click(name + ' ' + n + ' slot')
+        await click('Pakai bingkai')
+        await click('Lanjut ke editor')
+      }
       const out = await png(page)
       expect([out.width, out.height]).toEqual([n === 4 ? 600 : 1200, 1800])
 
@@ -34,7 +39,10 @@ for (const n of [4, 8])
       expect(img.data[i + 1]).toBeLessThan(245)
       await click('Edit lagi')
     }
-    await click('Lilac Doodle')
+    await click('Ganti bingkai')
+    await click('Lilac Doodle ' + n + ' slot')
+    await click('Lanjutkan desain')
+    await click('Lanjut ke editor')
     await page.screenshot({ path: info.outputPath('editor.png') })
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
     const guide = page.waitForEvent('download')
@@ -63,7 +71,9 @@ for (const n of [4, 8])
     await expect(page.getByText('PNG aktif')).toBeVisible()
     await click('Lilac Doodle')
     await click('Hias')
-    await page.getByLabel('Filter').selectOption({ label: 'Hitam Putih' })
+    await page
+      .getByRole('combobox', { name: 'Filter', exact: true })
+      .selectOption({ label: 'Hitam Putih' })
     await click('Stiker')
     await click('Bunga')
     await click('Geser bawah')
@@ -86,7 +96,7 @@ for (const n of [4, 8])
     expect(out.pixel[0]).toBe(out.pixel[1])
     expect(outbound).toEqual([])
     page.once('dialog', (d) => d.accept())
-    await click('Sesi baru')
+    await click('Mulai sesi baru')
     await expect(page.getByRole('heading', { name: 'Pilih bingkai' })).toBeVisible()
   })
 
@@ -101,7 +111,8 @@ test('izin ditolak, panduan dan posisi cetak', async ({ page }, info) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Mulai foto' }).focus()
   await page.keyboard.press('Enter')
-  await page.getByRole('button', { name: /Lilac Doodle 8 slot/ }).click()
+  await page.getByRole('button', { name: /^Lilac Doodle 8 slot/ }).click()
+  await page.getByRole('button', { name: 'Mulai foto' }).click()
   await expect(page.getByText('Kamera belum diizinkan')).toBeVisible()
   const src = new PNG({ width: 560, height: 400 })
   for (let i = 0; i < src.data.length; i += 4) {
@@ -115,7 +126,8 @@ test('izin ditolak, panduan dan posisi cetak', async ({ page }, info) => {
       Array.from({ length: 8 }, (_, i) => ({ name: i + '.png', mimeType: 'image/png', buffer: photo })),
     )
   await page.getByRole('button', { name: 'Lanjut ke editor' }).click()
-  await page.getByRole('button', { name: 'Studio Mono' }).click()
+  for (const name of ['Ganti bingkai', 'Studio Mono 8 slot', 'Pakai bingkai', 'Lanjut ke editor'])
+    await page.getByRole('button', { name, exact: true }).click()
   const save = async (name: string) => {
     const download = page.waitForEvent('download')
     await page.getByRole(name === 'Panduan' ? 'button' : 'link', { name }).click()

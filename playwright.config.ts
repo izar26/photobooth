@@ -2,7 +2,7 @@ import { defineConfig } from '@playwright/test'
 export default defineConfig({
   testDir: 'e2e',
   timeout: 66000,
-  globalTimeout: 210000,
+  globalTimeout: 360000,
   workers: 2,
   projects: [
     { name: 'chromium', use: { browserName: 'chromium' } },

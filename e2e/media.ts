@@ -1,14 +1,14 @@
 import { expect, type Page } from '@playwright/test'
-export async function begin(page: Page, n = 8, frame = 'Lilac Doodle') {
+export async function begin(page: Page, n = 8, frame = 'Lilac Doodle', same = false) {
   page.on('pageerror', (e) => console.error(e.message))
   await page.goto('/')
   await page.getByRole('button', { name: 'Mulai foto' }).click()
-  await page
-    .getByRole('button', { name: new RegExp(frame + ' ' + n + ' slot|^' + frame + ' 4 foto') })
-    .click()
+  await page.getByRole('button', { name: frame + ' ' + n + ' slot', exact: true }).click()
+  if (same) await page.getByRole('button', { name: 'Foto sama' }).click()
+  await page.getByRole('button', { name: 'Mulai foto' }).click()
 }
-export async function gallery(page: Page, n = 8, fill = n, frame = 'Lilac Doodle') {
-  await begin(page, n, frame)
+export async function gallery(page: Page, n = 8, fill = n, frame = 'Lilac Doodle', same = false) {
+  await begin(page, n, frame, same)
   const photo = await page.evaluate(async () => {
     const i = new Image()
     i.src = '/poses.webp'
@@ -29,7 +29,7 @@ export async function gallery(page: Page, n = 8, fill = n, frame = 'Lilac Doodle
       buffer: Buffer.from(b, 'base64'),
     })),
   )
-  if (fill === n) await expect(page.getByText('Cek fotomu')).toBeVisible()
+  if (fill === n || (same && fill === 4)) await expect(page.getByText('Cek fotomu')).toBeVisible()
 }
 export async function png(page: Page) {
   await page.getByRole('button', { name: 'Simpan foto' }).click()

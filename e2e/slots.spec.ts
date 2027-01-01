@@ -33,8 +33,8 @@ test('tanpa foto wajib pilih manual', async ({ page }) => {
   await page.getByRole('button', { name: 'Lanjut ke editor' }).click()
   await expect(page.getByRole('dialog')).toContainText('Masih ada 7 slot kosong')
 })
-test('Studio Duo memasang dua salinan per foto', async ({ page }) => {
-  await gallery(page, 4, 4, 'Studio Duo')
+test('Studio Mono dengan Foto sama memasang dua salinan per foto', async ({ page }) => {
+  await gallery(page, 8, 4, 'Studio Mono', true)
   await expect(page.locator('.arrange .filled')).toHaveCount(8)
   await page.getByText('Gunakan foto sebelumnya').click()
   await expect(page.locator('.library button')).toHaveCount(4)
