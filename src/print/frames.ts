@@ -1,11 +1,11 @@
 import { layout, type Layout } from './layout'
-import { artwork, stickers } from './art'
+import { artwork, stickers, ticketArt } from './art'
 export type Frame = {
   id: string
   name: string
   paper: string
   preview: string
-  art: Record<Layout, string>
+  art: Partial<Record<Layout, string>>
 }
 export const frames: Frame[] = [
   ['lilac', 'Lilac Doodle', '#fffaf5', 'flower'],
@@ -18,6 +18,14 @@ export const frames: Frame[] = [
   preview: stickers[key],
   art: { strip: artwork(id, 'strip'), sheet: artwork(id, 'sheet') },
 }))
+
+frames.push({
+  id: 'theater',
+  name: 'Theater Ticket',
+  paper: '#691419',
+  preview: stickers.star,
+  art: { ticket: ticketArt() },
+})
 
 type Validation = { ok: true } | { ok: false; reason: 'png' | 'size' | 'coverage'; slots: number[] }
 export function validatePixels(id: Layout, data: Uint8ClampedArray): Validation {

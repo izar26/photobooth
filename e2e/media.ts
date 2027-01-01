@@ -1,12 +1,14 @@
 import { expect, type Page } from '@playwright/test'
-export async function begin(page: Page, n = 8) {
+export async function begin(page: Page, n = 8, frame = 'Lilac Doodle') {
   page.on('pageerror', (e) => console.error(e.message))
   await page.goto('/')
   await page.getByRole('button', { name: 'Mulai foto' }).click()
-  await page.getByRole('button', { name: new RegExp(n + ' pose') }).click()
+  await page
+    .getByRole('button', { name: new RegExp(frame + ' ' + n + ' slot|^' + frame + ' 4 foto') })
+    .click()
 }
-export async function gallery(page: Page, n = 8) {
-  await begin(page, n)
+export async function gallery(page: Page, n = 8, fill = n, frame = 'Lilac Doodle') {
+  await begin(page, n, frame)
   const photo = await page.evaluate(async () => {
     const i = new Image()
     i.src = '/poses.webp'
@@ -21,13 +23,13 @@ export async function gallery(page: Page, n = 8) {
     })
   })
   await page.locator('input[type=file]').setInputFiles(
-    photo.slice(0, n).map((b, k) => ({
+    photo.slice(0, fill).map((b, k) => ({
       name: 'pose' + k + '.jpg',
       mimeType: 'image/jpeg',
       buffer: Buffer.from(b, 'base64'),
     })),
   )
-  await expect(page.getByText('Cek fotomu')).toBeVisible()
+  if (fill === n) await expect(page.getByText('Cek fotomu')).toBeVisible()
 }
 export async function png(page: Page) {
   await page.getByRole('button', { name: 'Simpan foto' }).click()

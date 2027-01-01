@@ -58,3 +58,9 @@
 .picker [role='alert'] {
   color: #932f2f;
 }
+.ticket-themes {
+  grid-template-columns: 1fr;
+}
+.themes .theater {
+  background: #771a21;
+}

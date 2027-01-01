@@ -1,6 +1,8 @@
 # klik! · Photobooth personal
 
-Buka aplikasi, tekan **Mulai foto**, lalu pilih strip 4 pose atau lembar 8 pose. Izinkan kamera atau pilih gambar JPEG dan PNG dari galeri. Pengguna bisa memotret ulang, menukar posisi, memilih bingkai, menggambar dan menyimpan PNG langsung dari browser.
+Tekan **Mulai foto** lalu pilih bingkai. Setiap jepretan atau foto dari galeri langsung mengisi slot yang ditandai. Theater Ticket memakai delapan foto, sedangkan Studio Duo menempatkan setiap foto di dua slot sekaligus.
+
+Tekan **Selesai foto** kapan saja. Jika ada slot kosong, pilih **Isi manual** untuk memakai kamera, galeri atau foto sebelumnya. **Isi otomatis** menyalin foto yang sudah ada tanpa mengganti slot terisi. Cek susunannya, lalu buka editor untuk menghias dan menyimpan PNG. Semua slot harus terisi sebelum masuk editor.
 
 Foto dan bingkai pribadi ada di memori tab. Simpan hasil sebelum memuat ulang atau menutup halaman. Aplikasi mengunduh aset lokal dari hosting. Berkas foto hanya keluar dari aplikasi jika pengguna memilih tujuan lewat menu berbagi perangkat.
 

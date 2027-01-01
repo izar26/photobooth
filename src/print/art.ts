@@ -63,3 +63,42 @@ export function artwork(theme: string, id: Layout) {
   }
   return svg(w, h, content)
 }
+
+// Two self-contained tickets. Geometry is shared with the camera and exporter.
+export function ticketArt() {
+  const { slots } = layout('ticket')
+  return svg(
+    1200,
+    1800,
+    [10, 600]
+      .map((x, j) => {
+        const holes = Array.from({ length: 20 }, (_, i) =>
+          [22, 568]
+            .map((cx) => `<circle cx="${cx}" cy="${112 + 82 * i}" r="19" fill="#691419"/>`)
+            .join(''),
+        ).join('')
+        const rails = slots
+          .slice(0, 4)
+          .map(
+            (s) =>
+              `<rect x="64" y="${s.y - 3}" width="462" height="288" fill="none" stroke="#691419" stroke-width="6"/>`,
+          )
+          .join('')
+        return `<g transform="translate(${x},0)" stroke="none" fill="#691419">
+ <path fill="#fff6e6" fill-rule="evenodd" d="M56 36H534Q534 76 568 76V1724Q534 1724 534 1764H56Q56 1724 22 1724V76Q56 76 56 36Z ${slots
+   .slice(0, 4)
+   .map((s) => 'M67 ' + s.y + 'h456v282H67Z')
+   .join(' ')}"/>
+ ${holes}<path d="M90 58H500Q500 93 542 93V1707Q500 1707 500 1742H90Q90 1707 48 1707V93Q90 93 90 58ZM48 202H542M48 268H542M48 1500H542M48 1564H542" stroke="#691419" stroke-width="5" fill="none"/>
+ ${rails}
+ <g text-anchor="middle" font-family="Georgia,serif">
+ <text x="295" y="113" font-size="37">✦ ★ ✦</text>
+ <text x="295" y="181" font-size="75" font-style="italic" font-weight="bold" textLength="450" lengthAdjust="spacingAndGlyphs">Theater Show</text>
+ <text x="295" y="246" font-size="26" letter-spacing="3">ADMIT ONE  ✦  NO. 0${j + 1}</text>
+ <text x="295" y="1541" font-size="23" letter-spacing="2">★  SAVE THE MOMENT  ★</text>
+ <text x="295" y="1670" font-size="106" font-weight="bold" font-style="italic">klik!</text>
+ </g></g>`
+      })
+      .join(''),
+  )
+}

@@ -23,3 +23,30 @@ test('ganti foto tanpa kehilangan hasil', async () => {
   expect(state().slots.every((x) => x === null)).toBe(true)
   vi.unstubAllGlobals()
 })
+
+test('enam foto dan dua salinan dengan crop terpisah', () => {
+  const state = createBooth('ticket').getState
+  state().autoFill()
+  expect(state().slots.every((x) => !x)).toBe(true)
+  for (let i = 0; i < 6; i++) state().put(i, new Blob([String(i)]))
+  const before = state().slots
+  state().autoFill()
+  expect(state().slots.slice(0, 6)).toEqual(before.slice(0, 6))
+  expect(new Set(state().slots.map((x) => x!.id)).size).toBe(8)
+  expect(new Set(state().slots.map((x) => x!.source)).size).toBe(6)
+  state().remove(0)
+  expect(state().library.length).toBe(6)
+  state().put(0, state().library[1])
+  expect(state().slots[0]!.source).toBe(before[1]!.source)
+})
+test('batal sebelum decode selesai', async () => {
+  const state = createBooth('strip').getState
+  vi.stubGlobal('createImageBitmap', vi.fn().mockResolvedValue({ close() {} }))
+  const f = new File(['png'], 'x.png', { type: 'image/png' })
+  state().put(0, f)
+  const load = state().propose(0, f)
+  state().cancel()
+  await load
+  expect(state().pending).toBeNull()
+  vi.unstubAllGlobals()
+})

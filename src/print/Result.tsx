@@ -4,7 +4,15 @@ import { motion, useReducedMotion } from 'motion/react'
 import { prepare, renderPng, shareFile } from './export'
 import type { Composition } from '../editor/model'
 
-export function Result({ doc, restart }: { doc: Composition; restart: () => void }) {
+export function Result({
+  doc,
+  restart,
+  disabled,
+}: {
+  doc: Composition
+  restart: () => void
+  disabled: boolean
+}) {
   const [queue] = useState(prepare)
   const [failed, error] = useState(false)
   const [busy, loading] = useState(false)
@@ -15,7 +23,7 @@ export function Result({ doc, restart }: { doc: Composition; restart: () => void
   useEffect(() => {
     loading(false)
     return () => queue.cancel()
-  }, [queue, doc.edits])
+  }, [queue, doc.edits, disabled])
   useEffect(() => {
     if (!file) return
     const src = URL.createObjectURL(file)
@@ -37,7 +45,7 @@ export function Result({ doc, restart }: { doc: Composition; restart: () => void
   }
   return (
     <>
-      <button className="primary" disabled={busy} onClick={save}>
+      <button className="primary" disabled={busy || disabled} onClick={save}>
         <Download />
         {busy ? 'Menyiapkan PNG…' : 'Simpan foto'}
       </button>

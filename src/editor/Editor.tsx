@@ -19,6 +19,7 @@ export default function Editor({
   restart: () => void
 }) {
   const [, refresh] = useReducer((n) => n + 1, 0)
+  const [importing, setImporting] = useState(false)
   const [decorating, toggle] = useState(false)
   const [draft, preview] = useState<Edits | null>(null)
   const stage = useRef<HTMLDivElement>(null)
@@ -31,7 +32,7 @@ export default function Editor({
   }
   return (
     <main className={decorating ? 'editor decorating' : 'editor'}>
-      <h1>{decorating ? 'Hias fotomu' : 'Pilih bingkai'}</h1>
+      <h1>{decorating ? 'Hias fotomu' : 'Hasil fotomu'}</h1>
       <div className={'paper-area ' + layout}>
         <div className="printer">
           <div />
@@ -45,6 +46,7 @@ export default function Editor({
           <Tools doc={doc} commit={commit} preview={preview} stage={stage} />
         ) : (
           <Picker
+            pending={setImporting}
             id={layout}
             active={edits.frameId}
             choose={(frameId, custom, paper) =>
@@ -52,7 +54,7 @@ export default function Editor({
             }
           />
         )}
-        <div className="actions">
+        <fieldset className="actions" disabled={importing}>
           <button onClick={() => toggle(!decorating)}>{decorating ? 'Selesai menghias' : 'Hias'}</button>
           <button
             disabled={!book.canUndo}
@@ -74,8 +76,9 @@ export default function Editor({
           >
             <Redo2 />
           </button>
-        </div>
-        {!decorating && <Result doc={doc} restart={restart} />}
+        </fieldset>
+        {importing ? <p role="status">Memeriksa bingkai…</p> : null}
+        {!decorating && <Result disabled={importing} doc={doc} restart={restart} />}
       </div>
     </main>
   )

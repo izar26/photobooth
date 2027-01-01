@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { Check, Download, ImagePlus } from 'lucide-react'
 import { frames, checkFrame } from './frames'
 import { layout, type Layout } from './layout'
@@ -9,18 +9,31 @@ export function Picker({
   id,
   active,
   choose,
+  pending,
 }: {
+  pending: (value: boolean) => void
   id: Layout
   active: string
   choose: (key: string, custom: Blob | null, paper?: string) => void
 }) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const sequence = useRef(0)
+  useEffect(
+    () => () => {
+      sequence.current++
+    },
+    [],
+  )
   const { width, height } = layout(id)
   async function upload(file: File) {
+    const token = ++sequence.current
     setBusy(true)
+    pending(true)
     const result = await checkFrame(id, file)
+    if (token !== sequence.current) return
     setBusy(false)
+    pending(false)
     if (result.ok) {
       setError('')
       choose('custom', file)
@@ -47,23 +60,25 @@ export function Picker({
   }
   return (
     <fieldset disabled={busy} className="picker">
-      <div className="themes">
-        {frames.map((f) => (
-          <button
-            key={f.id}
-            aria-pressed={active === f.id}
-            onClick={() => {
-              setError('')
-              choose(f.id, null, f.paper)
-            }}
-          >
-            <span className={f.id}>
-              <img src={f.preview} alt="" />
-              {active === f.id && <Check size={24} />}
-            </span>
-            {f.name}
-          </button>
-        ))}
+      <div className={id === 'ticket' ? 'themes ticket-themes' : 'themes'}>
+        {frames
+          .filter((f) => f.art[id])
+          .map((f) => (
+            <button
+              key={f.id}
+              aria-pressed={active === f.id}
+              onClick={() => {
+                setError('')
+                choose(f.id, null, f.paper)
+              }}
+            >
+              <span className={f.id}>
+                <img src={f.preview} alt="" />
+                {active === f.id && <Check size={24} />}
+              </span>
+              {f.name}
+            </button>
+          ))}
       </div>
       <div className="actions">
         <label>

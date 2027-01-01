@@ -1,5 +1,6 @@
+import { initialEdits } from '../editor/model'
 import { test, expect, vi } from 'vitest'
-import { shareFile, prepare } from './export'
+import { shareFile, prepare, renderPng } from './export'
 test('hasil terbaru saja', async () => {
   const result = prepare()
   const fileA = new File(['a'], 'a'),
@@ -21,4 +22,10 @@ test('hasil terbaru saja', async () => {
   })
   expect(await shareFile(fileB)).toBe('cancelled')
   vi.unstubAllGlobals()
+})
+
+test('PNG ditolak jika slot belum lengkap', async () => {
+  await expect(renderPng({ layout: 'ticket', photos: [], edits: initialEdits() })).rejects.toThrow(
+    'Lengkapi semua slot',
+  )
 })

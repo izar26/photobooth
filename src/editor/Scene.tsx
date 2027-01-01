@@ -112,6 +112,10 @@ export function SheetLayer({
               lineJoin="round"
             />
           )
+        // Keep the entire label in the text box. Scale the font to fit longer strings.
+        const ctx = measure()
+        ctx.font = 'bold 54px ' + a.font
+        const size = Math.min(54, (54 * (width - 48)) / Math.max(1, ctx.measureText(a.value).width))
         return (
           <Text
             key={a.id}
@@ -119,16 +123,21 @@ export function SheetLayer({
             text={a.value}
             fontFamily={a.font}
             fontStyle="bold"
-            fontSize={54}
+            fontSize={size}
             fill={a.color}
             align="center"
             width={width}
             offsetX={width / 2}
-            offsetY={27}
+            offsetY={size / 2}
             wrap="none"
           />
         )
       })}
     </Layer>
   )
+}
+
+let metrics: CanvasRenderingContext2D | undefined
+function measure() {
+  return (metrics ??= document.createElement('canvas').getContext('2d')!)
 }

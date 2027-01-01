@@ -56,7 +56,7 @@ export async function paper(doc: Composition) {
     ctx = out.getContext('2d')!,
     e = doc.edits
   const frame = frames.find((f) => f.id === e.frameId) ?? frames[0]
-  const overlay = await load(e.custom ?? frame.art[doc.layout])
+  const overlay = await load(e.custom ?? frame.art[doc.layout]!)
   ctx.fillStyle = e.paper
   ctx.fillRect(0, 0, width, height)
   for (const [i, slot] of slots.entries()) {
@@ -88,7 +88,9 @@ export async function paper(doc: Composition) {
     ctx.font = '800 28px Nunito'
     ctx.textAlign = 'center'
     ctx.fillStyle = '#39231d'
-    ctx.fillText(e.date, width / 2, height - 26)
+    if (doc.layout === 'ticket' && !e.custom) {
+      for (const x of [305, 895]) ctx.fillText(e.date, x, 1718)
+    } else ctx.fillText(e.date, width / 2, height - 26)
   }
   return out
 }

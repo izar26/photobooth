@@ -139,6 +139,12 @@ function CameraNotice({ status }: { status: keyof typeof messages }) {
 }
 
 type StudioProps = {
+  preview?: React.ReactNode
+  finish?: () => void
+  pose?: number
+  poseCount?: number
+  shotsLeft?: number
+  target?: number
   id: Layout
   shutter?: Shutter
   count?: number
@@ -149,11 +155,26 @@ type StudioProps = {
   onFile?: (file: File) => void
 }
 
-export function Studio({ id, shutter, count, retake, onShot, onFile, onFiles, busy }: StudioProps) {
+export function Studio({
+  id,
+  shutter,
+  count,
+  retake,
+  onShot,
+  onFile,
+  onFiles,
+  busy,
+  preview,
+  finish,
+  pose,
+  poseCount,
+  shotsLeft,
+  target,
+}: StudioProps) {
   const { slots } = layout(id)
   const [taken, setTaken] = useState(0)
   const filled = count ?? taken
-  const remaining = retake === undefined ? slots.length - filled : 1
+  const remaining = retake === undefined ? (shotsLeft ?? slots.length - filled) : 1
   const complete = remaining <= 0 || (retake !== undefined && taken > 0)
   const session = useRef<ReturnType<typeof createSession> | null>(null)
   const pause = useCallback(() => session.current?.pause(), [])
@@ -224,9 +245,14 @@ export function Studio({ id, shutter, count, retake, onShot, onFile, onFiles, bu
     <main className="camera-studio">
       <section className="camera-stage">
         <h1 aria-live="polite">
-          Pose {(retake ?? filled) + 1} dari {slots.length}
+          {retake !== undefined
+            ? 'Slot ' + (retake + 1) + ' dari ' + slots.length
+            : 'Pose ' + (pose ?? filled + 1) + ' dari ' + (poseCount ?? slots.length)}
         </h1>
-        <div className="viewfinder" style={{ aspectRatio: slots[0].w / slots[0].h }}>
+        <div
+          className="viewfinder"
+          style={{ aspectRatio: slots[retake ?? target ?? 0].w / slots[retake ?? target ?? 0].h }}
+        >
           <video
             ref={video}
             aria-label="Pratinjau kamera"
@@ -243,13 +269,26 @@ export function Studio({ id, shutter, count, retake, onShot, onFile, onFiles, bu
           {feedback && status === 'live' && (
             <div key={taken} className={feedback.flash ? 'shot-indicator flash' : 'shot-indicator'}>
               <span role="status">
-                <Check size={18} aria-hidden /> Pose {filled} diambil
+                <Check size={18} aria-hidden /> Foto diambil
               </span>
             </div>
           )}
         </div>
       </section>
+      {preview}
       <div className="camera-tools">
+        {finish && (
+          <button
+            className="soft finish-shoot"
+            disabled={busy || tick === 0}
+            onClick={() => {
+              pause()
+              finish()
+            }}
+          >
+            Selesai foto
+          </button>
+        )}
         {status === 'live' ? (
           <>
             <button

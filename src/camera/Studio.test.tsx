@@ -31,12 +31,16 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-test.each([4, 8])('kamera untuk %i pose baru dibuka setelah layout dipilih', async count => {
+test.each([4, 8])('kamera untuk %i pose baru dibuka setelah layout dipilih', async (count) => {
   const { user, getUserMedia, track } = setup()
-  render(<StrictMode><App /></StrictMode>)
+  render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  )
   await user.click(screen.getByRole('button', { name: 'Mulai foto' }))
   expect(getUserMedia).not.toHaveBeenCalled()
-  await user.click(screen.getByRole('button', { name: new RegExp(count + ' pose') }))
+  await user.click(screen.getByRole('button', { name: new RegExp('Lilac Doodle ' + count + ' slot') }))
   expect(await screen.findByRole('heading', { name: 'Pose 1 dari ' + count })).toBeDefined()
   const mirror = await screen.findByRole('button', { name: 'Cermin' })
   expect(mirror.getAttribute('aria-pressed')).toBe('true')
@@ -67,33 +71,43 @@ test('izin ditolak, galeri, coba lagi, pindah kamera dan kamera terputus', async
   expect(track.stop).toHaveBeenCalledTimes(2)
 })
 
-test.each(['gagal', 'kosong'])('beralih depan → belakang → depan ketika enumerasi %s', async result => {
-  const { track, user, enumerateDevices, getUserMedia } = setup()
-  if (result === 'gagal') enumerateDevices.mockRejectedValue(new Error('Daftar dibatasi'))
-  else enumerateDevices.mockResolvedValue([])
-  const picker = () => screen.findByRole<HTMLSelectElement>('combobox', { name: 'Pilih kamera' })
-  render(<Studio id="strip" />)
-  expect((await picker()).value).toBe('user')
-  vi.spyOn(track, 'getSettings').mockReturnValueOnce({ facingMode: 'environment', deviceId: 'rear' })
-  await user.selectOptions(await picker(), 'environment')
-  expect((await picker()).value).toBe('environment')
-  await user.selectOptions(await picker(), 'user')
-  expect((await picker()).value).toBe('user')
-  expect(getUserMedia.mock.calls.map(([options]) => options.video.facingMode.ideal))
-    .toEqual(['user', 'environment', 'user'])
-})
+test.each(['gagal', 'kosong'])(
+  'beralih depan → belakang → depan ketika enumerasi %s',
+  async (result) => {
+    const { track, user, enumerateDevices, getUserMedia } = setup()
+    if (result === 'gagal') enumerateDevices.mockRejectedValue(new Error('Daftar dibatasi'))
+    else enumerateDevices.mockResolvedValue([])
+    const picker = () => screen.findByRole<HTMLSelectElement>('combobox', { name: 'Pilih kamera' })
+    render(<Studio id="strip" />)
+    expect((await picker()).value).toBe('user')
+    vi.spyOn(track, 'getSettings').mockReturnValueOnce({ facingMode: 'environment', deviceId: 'rear' })
+    await user.selectOptions(await picker(), 'environment')
+    expect((await picker()).value).toBe('environment')
+    await user.selectOptions(await picker(), 'user')
+    expect((await picker()).value).toBe('user')
+    expect(getUserMedia.mock.calls.map(([options]) => options.video.facingMode.ideal)).toEqual([
+      'user',
+      'environment',
+      'user',
+    ])
+  },
+)
 
 test('pilihan suara rana bertahan saat kembali dan memilih layout lagi', async () => {
   const { user } = setup()
   const fetch = vi.fn().mockResolvedValue({ ok: false })
   vi.stubGlobal('fetch', fetch)
-  render(<StrictMode><App /></StrictMode>)
+  render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  )
   await user.click(screen.getByRole('button', { name: 'Mulai foto' }))
   expect(fetch).not.toHaveBeenCalled()
-  await user.click(screen.getByRole('button', { name: /4 pose/ }))
+  await user.click(screen.getByRole('button', { name: /Lilac Doodle 4 slot/ }))
   await user.click(await screen.findByRole('button', { name: 'Suara rana', pressed: true }))
   await user.click(screen.getByRole('button', { name: 'Kembali' }))
-  await user.click(screen.getByRole('button', { name: /8 pose/ }))
+  await user.click(screen.getByRole('button', { name: /Lilac Doodle 8 slot/ }))
   expect(await screen.findByRole('button', { name: 'Suara rana', pressed: false })).toBeDefined()
   expect(fetch).toHaveBeenCalledOnce()
 })
@@ -107,7 +121,9 @@ async function startSession(retake?: number) {
   const onShot = vi.fn()
   const capture = vi.spyOn(device, 'capture').mockResolvedValue(new Blob(['foto']))
   const { unmount } = render(<Studio id="sheet" retake={retake} shutter={shutter} onShot={onShot} />)
-  const start = await screen.findByRole('button', { name: retake === undefined ? 'Mulai foto' : 'Ulangi foto' })
+  const start = await screen.findByRole('button', {
+    name: retake === undefined ? 'Mulai foto' : 'Ulangi foto',
+  })
   vi.useFakeTimers()
   fireEvent.click(start, { detail: 1 })
   fireEvent.click(start, { detail: 2 })
@@ -134,10 +150,14 @@ test('foto ulang hanya satu hitungan, termasuk pada pose pertama', async () => {
   expect(track.stop).toHaveBeenCalledOnce()
 })
 
-test.each(['putus', 'keluar'])('kamera %s saat menyimpan membatalkan foto dan suara', async reason => {
+test.each(['putus', 'keluar'])('kamera %s saat menyimpan membatalkan foto dan suara', async (reason) => {
   const { track, play, onShot, capture, unmount } = await startSession()
   let finish!: (blob: Blob) => void
-  capture.mockReturnValueOnce(new Promise(resolve => { finish = resolve }))
+  capture.mockReturnValueOnce(
+    new Promise((resolve) => {
+      finish = resolve
+    }),
+  )
   await act(() => vi.advanceTimersByTimeAsync(3000))
   act(() => {
     if (reason === 'putus') track.dispatchEvent(new Event('ended'))

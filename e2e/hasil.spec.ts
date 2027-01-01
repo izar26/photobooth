@@ -3,11 +3,11 @@ import { readFile } from 'node:fs/promises'
 import { test, expect } from '@playwright/test'
 import { gallery, png } from './media'
 for (const n of [4, 8])
-  test('galeri dan bingkai ' + n, async ({ page }, info) => {
+  test('galeri dan bingkai ' + n, async ({ page, baseURL }, info) => {
     const outbound: string[] = []
     page.on('request', (r) => {
       if (
-        (!r.url().startsWith('http://127.0.0.1:4186/') && !/^(blob:|data:)/.test(r.url())) ||
+        (!r.url().startsWith(baseURL + '/') && !/^(blob:|data:)/.test(r.url())) ||
         r.method() !== 'GET'
       )
         outbound.push(r.url())
@@ -16,7 +16,7 @@ for (const n of [4, 8])
     const click = async (name: string) => page.getByRole('button', { name, exact: true }).click()
     await click('Tukar')
     await click('Pose 2')
-    await click('Pilih bingkai')
+    await click('Lanjut ke editor')
     await expect(page.locator('.scene canvas')).toBeVisible()
     const mobile = n === 8
     await page.setViewportSize(mobile ? { width: 360, height: 800 } : { width: 1440, height: 900 })
@@ -87,7 +87,7 @@ for (const n of [4, 8])
     expect(outbound).toEqual([])
     page.once('dialog', (d) => d.accept())
     await click('Sesi baru')
-    await expect(page.getByText('Pilih jumlah pose')).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Pilih bingkai' })).toBeVisible()
   })
 
 test('izin ditolak, panduan dan posisi cetak', async ({ page }, info) => {
@@ -101,7 +101,7 @@ test('izin ditolak, panduan dan posisi cetak', async ({ page }, info) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Mulai foto' }).focus()
   await page.keyboard.press('Enter')
-  await page.getByRole('button', { name: /8 pose/ }).click()
+  await page.getByRole('button', { name: /Lilac Doodle 8 slot/ }).click()
   await expect(page.getByText('Kamera belum diizinkan')).toBeVisible()
   const src = new PNG({ width: 560, height: 400 })
   for (let i = 0; i < src.data.length; i += 4) {
@@ -114,7 +114,7 @@ test('izin ditolak, panduan dan posisi cetak', async ({ page }, info) => {
     .setInputFiles(
       Array.from({ length: 8 }, (_, i) => ({ name: i + '.png', mimeType: 'image/png', buffer: photo })),
     )
-  await page.getByRole('button', { name: 'Pilih bingkai' }).click()
+  await page.getByRole('button', { name: 'Lanjut ke editor' }).click()
   await page.getByRole('button', { name: 'Studio Mono' }).click()
   const save = async (name: string) => {
     const download = page.waitForEvent('download')

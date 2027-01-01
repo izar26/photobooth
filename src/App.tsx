@@ -1,13 +1,16 @@
-import { lazy, Suspense } from 'react'
 import { history } from './editor/history'
 import { initialEdits } from './editor/model'
 import type { Photo } from './session/store'
-const Editor = lazy(() => import('./editor/Editor'))
+
 import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, Camera, Check, CircleHelp, LockKeyhole, X } from 'lucide-react'
+import { ArrowLeft, Camera, CircleHelp, LockKeyhole, X } from 'lucide-react'
 import { Studio } from './camera/Studio'
 import { createShutter, type Shutter } from './camera/shutter'
-import { layout as geometry, type Layout } from './print/layout'
+import { Catalog, FrameView } from './print/FrameView'
+import { remainingGroups, type Template } from './print/catalog'
+import { useStore } from 'zustand'
+import { Review } from './session/Review'
+import { createBooth } from './session/store'
 
 export function Wordmark() {
   return (
@@ -54,9 +57,12 @@ function Help() {
         </form>
         <h2 id="help-title">Cara pakai</h2>
         <ol>
-          <li>Pilih strip 4 pose atau lembar 8 pose.</li>
+          <li>Pilih bingkai favoritmu. Jumlah slot mengikuti desain.</li>
           <li>Izinkan akses kamera untuk berfoto atau pilih foto dari galeri.</li>
-          <li>Cek hasilnya, lalu pilih bingkai dan tambahkan hiasan.</li>
+          <li>
+            Tekan Selesai foto kapan saja. Isi slot kosong secara manual atau otomatis, lalu tambahkan
+            hiasan.
+          </li>
           <li>Simpan foto sebelum menutup tab. Memuat ulang halaman akan menghapus sesi.</li>
         </ol>
       </dialog>
@@ -165,7 +171,7 @@ function Welcome({ onStart }: { onStart: () => void }) {
             />
           </svg>
         </h1>
-        <p>Photobooth buat sendiri atau bareng teman. Pilih 4 atau 8 pose, hias, lalu simpan.</p>
+        <p>Photobooth buat sendiri atau bareng teman. Pilih bingkai, hias, lalu simpan.</p>
       </div>
       <Samples />
       <div className="start">
@@ -180,87 +186,91 @@ function Welcome({ onStart }: { onStart: () => void }) {
   )
 }
 
-function LayoutPicker({
-  onSelect,
-  active,
-}: {
-  onSelect: (layout: Layout) => void
-  active: Layout | null
-}) {
-  return (
-    <main className="layout-picker">
-      <h1>Pilih jumlah pose</h1>
-      <div className="layouts">
-        {(['strip', 'sheet'] as const).map((id) => {
-          const count = geometry(id).slots.length
-          return (
-            <button key={id} aria-pressed={id === active} onClick={() => onSelect(id)}>
-              <span className={`mini-print ${id}`} aria-hidden>
-                {Array.from({ length: count }, (_, i) => (
-                  <span
-                    className="sample-pose"
-                    key={i}
-                    style={{
-                      backgroundPosition: `${(i % 2) * 100}% ${(Math.floor((i * 4) / count) * 100) / 3}%`,
-                    }}
-                  />
-                ))}
-              </span>
-              <b>{count} pose</b>
-              <span>{count === 4 ? 'Strip 1 × 4' : 'Lembar 2 × 4'}</span>
-              {id === active && <Check aria-hidden />}
-            </button>
-          )
-        })}
-      </div>
-      <p>Memuat ulang halaman akan menghapus sesi.</p>
-    </main>
-  )
-}
-
-import { useStore } from 'zustand'
-import { Review } from './session/Review'
-import { createBooth } from './session/store'
-
-function Booth({ id, exit, shutter }: { id: Layout; exit: () => void; shutter: Shutter }) {
+type Screen = 'shoot' | 'review' | 'edit'
+function Booth({ template, exit, shutter }: { template: Template; exit: () => void; shutter: Shutter }) {
+  const { format: id, theme } = template
   const [booth] = useState(() => createBooth(id))
   const { slots, pending } = useStore(booth)
   const [retake, setRetake] = useState<number>()
-  const [book] = useState(() => history(initialEdits()))
-  const [editing, setEditing] = useState(false)
+  const [book] = useState(() => history({ ...initialEdits(), frameId: theme.id, paper: theme.paper }))
+  const [screen, setScreen] = useState<Screen>('shoot')
+  const [Editor, setEditor] = useState<typeof import('./editor/Editor').default>()
+  const [warning, warn] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const epoch = useRef(0)
   const count = slots.filter(Boolean).length
-  const studio = count < slots.length || retake !== undefined
-  function back() {
-    setError('')
-    if (editing) return setEditing(false)
-    if (pending) return booth.getState().cancel()
-    if (retake !== undefined) return setRetake(undefined)
+  const groups = remainingGroups(template, slots)
+  const active = retake === undefined ? groups[0] : [retake]
+  function restart() {
     if (!count || window.confirm('Mulai sesi baru? Semua foto dan hiasan di sesi ini akan dihapus.')) {
       booth.getState().reset()
       exit()
     }
   }
+  function back() {
+    setError('')
+    epoch.current++
+    setBusy(false)
+    booth.getState().cancel()
+    if (pending) return
+    if (screen === 'edit' || retake !== undefined) {
+      setRetake(undefined)
+      setScreen('review')
+      return
+    }
+    restart()
+  }
+  function review(incomplete = false) {
+    setRetake(undefined)
+    setScreen('review')
+    warn(incomplete)
+  }
   function shot(photo: Blob) {
     const state = booth.getState()
-    state.put(retake ?? state.slots.indexOf(null), photo)
-    setRetake(undefined)
+    const group = retake === undefined ? remainingGroups(template, state.slots)[0] : [retake]
+    for (const i of group ?? []) state.put(i, photo)
+    if (retake !== undefined || booth.getState().slots.every(Boolean)) review()
     setError('')
   }
-  async function load(i: number, file: File, more: File[] = []) {
+  async function load(files: File[], index?: number) {
+    const token = ++epoch.current
     setBusy(true)
     setError('')
     try {
-      for (const f of [file, ...more]) {
-        await booth.getState().propose(i, f)
-        if (retake !== undefined || ++i >= slots.length) break
+      for (const file of files) {
+        const state = booth.getState()
+        const group = index === undefined ? remainingGroups(template, state.slots)[0] : [index]
+        if (!group) break
+        await state.propose(group[0], file)
+        if (token !== epoch.current) return
+        for (const i of group.slice(1)) state.put(i, file)
+        if (index !== undefined || booth.getState().slots.every(Boolean)) {
+          review()
+          break
+        }
       }
-      setRetake(undefined)
     } catch {
-      setError('Foto tidak bisa dibaca. Pilih JPEG atau PNG lain.')
+      if (token === epoch.current) setError('Foto tidak bisa dibaca. Pilih JPEG atau PNG lain.')
     } finally {
-      setBusy(false)
+      if (token === epoch.current) setBusy(false)
+    }
+  }
+  async function next() {
+    if (count !== slots.length) return warn(true)
+    const token = ++epoch.current
+    setBusy(true)
+    setError('')
+    try {
+      const module = await import('./editor/Editor')
+      if (token !== epoch.current) return
+      setEditor(() => module.default)
+      setScreen('edit')
+    } catch {
+      if (token === epoch.current)
+        setError('Editor bingkai gagal dimuat. Foto tetap aman. Periksa koneksi dan coba lagi.')
+    } finally {
+      if (token === epoch.current) setBusy(false)
     }
   }
   return (
@@ -278,7 +288,7 @@ function Booth({ id, exit, shutter }: { id: Layout; exit: () => void; shutter: S
         </p>
       )}
       {busy && <p role="status">Menyiapkan foto…</p>}
-      {studio ? (
+      {screen === 'shoot' ? (
         <Studio
           id={id}
           shutter={shutter}
@@ -286,40 +296,58 @@ function Booth({ id, exit, shutter }: { id: Layout; exit: () => void; shutter: S
           retake={retake}
           onShot={shot}
           busy={busy}
-          onFiles={(files) => load(retake ?? count, files[0], files.slice(1))}
+          pose={
+            retake === undefined
+              ? template.groups.findIndex((group) => group.includes(active?.[0])) + 1
+              : undefined
+          }
+          poseCount={template.groups.length}
+          shotsLeft={groups.length}
+          target={active?.[0]}
+          finish={retake === undefined ? () => review(count !== slots.length) : undefined}
+          preview={
+            <aside className="live">
+              <FrameView template={template} slots={slots} highlight={active} />
+              <b>{template.name}</b>
+              <p aria-live="polite">
+                {count}/{slots.length} terisi
+              </p>
+            </aside>
+          }
+          onFiles={(files) => load(files, retake)}
         />
-      ) : editing ? (
-        <Suspense fallback={<p>Menyiapkan bingkai…</p>}>
-          <Editor
-            restart={() => {
-              if (window.confirm('Mulai sesi baru? Foto yang belum disimpan akan hilang.')) {
-                booth.getState().reset()
-                exit()
-              }
-            }}
-            layout={id}
-            photos={slots as Photo[]}
-            book={book}
-          />
-        </Suspense>
+      ) : screen === 'edit' && Editor && slots.every(Boolean) ? (
+        <Editor restart={restart} layout={id} photos={slots as Photo[]} book={book} />
       ) : (
-        <fieldset disabled={busy} style={{ margin: 'auto', width: '100%', minWidth: 0 }}>
-          <Review booth={booth} retake={setRetake} gallery={load} next={() => setEditing(true)} />
+        <fieldset className="review-wrap" disabled={busy}>
+          <Review
+            template={template}
+            booth={booth}
+            warning={warning}
+            dismiss={() => warn(false)}
+            shoot={(i) => {
+              setError('')
+              setRetake(i)
+              setScreen('shoot')
+            }}
+            gallery={(i, f) => load([f], i)}
+            next={next}
+          />
         </fieldset>
       )}
     </div>
   )
 }
-
 export function App() {
   const [choosing, setChoosing] = useState(false)
-  const [layout, setLayout] = useState<Layout | null>(null)
+  const [template, choose] = useState<Template>()
   const [shutter, setShutter] = useState<Shutter>()
   useEffect(() => () => shutter?.dispose(), [shutter])
   useEffect(() => {
     document.title = 'klik! · Photobooth personal'
   }, [])
-  if (layout && shutter) return <Booth id={layout} shutter={shutter} exit={() => setLayout(null)} />
+  if (template && shutter)
+    return <Booth template={template} shutter={shutter} exit={() => choose(undefined)} />
   return (
     <div className="landing">
       <header className={choosing ? 'landing-header centered' : 'landing-header'}>
@@ -332,11 +360,10 @@ export function App() {
         <Help />
       </header>
       {choosing ? (
-        <LayoutPicker
-          active={null}
-          onSelect={(id) => {
+        <Catalog
+          choose={(item) => {
             if (!shutter) setShutter(createShutter())
-            setLayout(id)
+            choose(item)
           }}
         />
       ) : (

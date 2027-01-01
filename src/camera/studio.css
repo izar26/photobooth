@@ -2,7 +2,9 @@
   width: min(92%, 1080px);
   padding-block: clamp(8px, 2svh, 22px);
 }
-.in-studio .landing-header .wordmark { width: clamp(96px, 18vw, 116px); }
+.in-studio .landing-header .wordmark {
+  width: clamp(96px, 18vw, 116px);
+}
 
 .camera-studio {
   display: flex;
@@ -13,7 +15,9 @@
   padding-block: clamp(12px, 3svh, 32px);
   justify-content: center;
 }
-.camera-stage { width: min(62%, 86svh); }
+.camera-stage {
+  width: min(62%, 86svh);
+}
 .camera-stage h1 {
   margin-bottom: clamp(14px, 2.6svh, 24px);
   font-size: clamp(30px, 4vw, 46px);
@@ -24,9 +28,18 @@
   overflow: hidden;
   border-radius: 20px;
   background: #e8d6f3;
-  box-shadow: 0 0 0 6px #fffdfa, 0 3px 0 6px #dbc9ba, 0 10px 28px #4b2c2229;
+  box-shadow:
+    0 0 0 6px #fffdfa,
+    0 3px 0 6px #dbc9ba,
+    0 10px 28px #4b2c2229;
 }
-.viewfinder video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.viewfinder video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
 .camera-notice {
   position: absolute;
   inset: 0;
@@ -39,9 +52,20 @@
   text-align: center;
   text-wrap: balance;
 }
-.camera-notice svg { height: 31%; flex-shrink: 1; min-height: 0; margin-bottom: 3%; }
-.camera-notice h2 { font-size: clamp(21px, 3vw, 32px); }
-.camera-notice p { max-width: 24em; margin-top: 10px; font-size: clamp(14px, 1.6vw, 17px); }
+.camera-notice svg {
+  height: 31%;
+  flex-shrink: 1;
+  min-height: 0;
+  margin-bottom: 3%;
+}
+.camera-notice h2 {
+  font-size: clamp(21px, 3vw, 32px);
+}
+.camera-notice p {
+  max-width: 24em;
+  margin-top: 10px;
+  font-size: clamp(14px, 1.6vw, 17px);
+}
 .camera-tools {
   display: flex;
   flex-direction: column;
@@ -50,7 +74,8 @@
   gap: 16px;
   overflow-wrap: anywhere;
 }
-.camera-tools button, .camera-tools label {
+.camera-tools button,
+.camera-tools label {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -59,8 +84,14 @@
   min-height: 46px;
   font-weight: 850;
 }
-.camera-options { display: flex; gap: 8px; width: 100%; }
-.camera-options label, .camera-options button, .camera-retry {
+.camera-options {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+.camera-options label,
+.camera-options button,
+.camera-retry {
   position: relative;
   background: #fffdf7;
   border-radius: 16px;
@@ -68,7 +99,10 @@
   padding-inline: 12px;
   font-size: 15px;
 }
-.camera-options label { min-width: 0; flex: 1; }
+.camera-options label {
+  min-width: 0;
+  flex: 1;
+}
 .camera-options select {
   appearance: none;
   flex: 1;
@@ -78,38 +112,92 @@
   min-height: 44px;
   cursor: pointer;
 }
-.camera-options label svg { flex: none; pointer-events: none; }
-.camera-options label:has(select:focus-visible), .gallery-input:has(input:focus-visible) {
+.camera-options label svg {
+  flex: none;
+  pointer-events: none;
+}
+.camera-options label:has(select:focus-visible),
+.gallery-input:has(input:focus-visible) {
   outline: 3px solid #744698;
   outline-offset: 4px;
 }
-.camera-options select:focus-visible { outline: none; }
-.camera-options button[aria-pressed="true"] { background: #f2e3ff; border-color: #ac87c5; }
-.camera-tools .gallery-input, .camera-tools .camera-retry {
+.camera-options select:focus-visible {
+  outline: none;
+}
+.camera-options button[aria-pressed='true'] {
+  background: #f2e3ff;
+  border-color: #ac87c5;
+}
+.camera-tools .gallery-input,
+.camera-tools .camera-retry {
   width: 100%;
   border-radius: 999px;
   font-size: 18px;
   min-height: 54px;
   padding-inline: 12px;
 }
-.gallery-input { position: relative; }
-.gallery-input input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
-.gallery-input:not(.primary):hover { text-decoration: underline; }
-.camera-retry:hover, .camera-options button:hover { border-color: var(--ink); }
-
-@media (max-width: 900px) and (orientation: portrait), (max-width: 700px) {
-  .camera-studio { flex-direction: column; gap: 28px; }
-  .camera-stage { width: min(98%, 530px); }
-  .camera-tools { width: min(100%, 420px); gap: 12px; }
-  .camera-options label, .camera-options button { padding-inline: 8px; font-size: 14px; }
+.gallery-input {
+  position: relative;
+}
+.gallery-input input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.gallery-input:not(.primary):hover {
+  text-decoration: underline;
+}
+.camera-retry:hover,
+.camera-options button:hover {
+  border-color: var(--ink);
 }
 
-.camera-tools .studio-start { min-height: 58px; margin-bottom: 6px; padding-inline: 14px; }
-.camera-settings { display: grid; gap: 8px; width: 100%; min-width: 0; }
-.camera-options button { flex: 1; white-space: nowrap; }
-.camera-settings:disabled, .gallery-input:has(:disabled) { opacity: .6; }
-.camera-settings:disabled *, .gallery-input input:disabled { cursor: default; }
-.countdown, .shot-indicator span {
+@media (max-width: 900px) and (orientation: portrait), (max-width: 700px) {
+  .camera-studio {
+    flex-direction: column;
+    gap: 28px;
+  }
+  .camera-stage {
+    width: min(98%, 530px);
+  }
+  .camera-tools {
+    width: min(100%, 420px);
+    gap: 12px;
+  }
+  .camera-options label,
+  .camera-options button {
+    padding-inline: 8px;
+    font-size: 14px;
+  }
+}
+
+.camera-tools .studio-start {
+  min-height: 58px;
+  margin-bottom: 6px;
+  padding-inline: 14px;
+}
+.camera-settings {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+.camera-options button {
+  flex: 1;
+  white-space: nowrap;
+}
+.camera-settings:disabled,
+.gallery-input:has(:disabled) {
+  opacity: 0.6;
+}
+.camera-settings:disabled *,
+.gallery-input input:disabled {
+  cursor: default;
+}
+.countdown,
+.shot-indicator span {
   position: absolute;
   display: flex;
   align-items: center;
@@ -126,18 +214,76 @@
   height: 1.7em;
   font: 800 clamp(36px, 5vw, 68px)/1 var(--display);
 }
-.shot-indicator { position: absolute; inset: 0; pointer-events: none; }
-.shot-indicator span { bottom: 4%; left: 3%; padding: 5px 12px; font-size: 14px; }
-@media (prefers-reduced-motion: no-preference) {
-  .shot-indicator.flash { animation: camera-flash .25s ease-out; }
-  @keyframes camera-flash { from { background: #fff; } to { background: transparent; } }
+.shot-indicator {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
 }
-.camera-tools .show-settings { display: none; }
+.shot-indicator span {
+  bottom: 4%;
+  left: 3%;
+  padding: 5px 12px;
+  font-size: 14px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .shot-indicator.flash {
+    animation: camera-flash 0.25s ease-out;
+  }
+  @keyframes camera-flash {
+    from {
+      background: #fff;
+    }
+    to {
+      background: transparent;
+    }
+  }
+}
+.camera-tools .show-settings {
+  display: none;
+}
 @media (max-width: 900px) and (orientation: portrait), (max-width: 700px) {
-  .camera-tools .show-settings { display: flex; width: 100%; }
-  .show-settings[aria-expanded="true"] svg { transform: rotate(180deg); }
-  .show-settings[aria-expanded="false"] + .camera-settings { display: none; }
+  .camera-tools .show-settings {
+    display: flex;
+    width: 100%;
+  }
+  .show-settings[aria-expanded='true'] svg {
+    transform: rotate(180deg);
+  }
+  .show-settings[aria-expanded='false'] + .camera-settings {
+    display: none;
+  }
 }
 @media (min-width: 701px) and (max-width: 940px) {
-  .camera-options button { padding-inline: 4px; gap: 4px; font-size: 14px; }
+  .camera-options button {
+    padding-inline: 4px;
+    gap: 4px;
+    font-size: 14px;
+  }
+}
+.camera-stage {
+  order: 1;
+}
+.live {
+  order: 2;
+}
+.camera-tools {
+  order: 3;
+}
+.camera-tools .studio-start {
+  order: -2;
+}
+.camera-tools .finish-shoot {
+  order: -1;
+}
+@media (max-width: 900px) {
+  .camera-studio:has(.live) .show-settings {
+    display: flex;
+    width: 100%;
+  }
+  .camera-studio:has(.live) .show-settings[aria-expanded='false'] + .camera-settings {
+    display: none;
+  }
+  .camera-studio:has(.live) .gallery-input {
+    order: -1;
+  }
 }

@@ -1,3 +1,4 @@
+import Encoder from './encode.worker?worker&inline'
 import { createRoot } from 'react-dom/client'
 import { flushSync } from 'react-dom'
 import { Stage } from 'react-konva'
@@ -25,8 +26,33 @@ export function prepare() {
     },
   }
 }
+async function encodePng(out: HTMLCanvasElement) {
+  // A dedicated worker keeps PNG compression off the camera and editor UI thread.
+  if (typeof OffscreenCanvas !== 'undefined' && typeof createImageBitmap === 'function') {
+    let worker: Worker | undefined
+    try {
+      const encoder = (worker = new Encoder())
+      const bitmap = await createImageBitmap(out)
+      const result = await new Promise<Blob | null>((resolve) => {
+        encoder.onmessage = (event) => resolve(event.data)
+        encoder.onerror = encoder.onmessageerror = () => resolve(null)
+        encoder.postMessage(bitmap, [bitmap])
+      })
+      if (result) return result
+    } catch {
+      // Some browsers restrict blob workers or canvas transfers.
+    } finally {
+      worker?.terminate()
+    }
+  }
+  return new Promise<Blob>((resolve, reject) =>
+    out.toBlob((b) => (b ? resolve(b) : reject(Error('PNG'))), 'image/png'),
+  )
+}
 export async function renderPng(doc: Composition): Promise<File> {
-  const { width, height } = layout(doc.layout)
+  const { width, height, slots } = layout(doc.layout)
+  if (doc.photos.length !== slots.length || slots.some((_, i) => !doc.photos[i]))
+    throw Error('Lengkapi semua slot.')
   const base = await paper(doc)
   const images: Record<string, HTMLImageElement> = {}
   for (const a of doc.edits.art) {
@@ -44,9 +70,7 @@ export async function renderPng(doc: Composition): Promise<File> {
       ),
     )
     const out = stage.current!.toCanvas({ pixelRatio: 1 })
-    const data = await new Promise<Blob>((resolve, reject) =>
-      out.toBlob((b) => (b ? resolve(b) : reject(Error('PNG'))), 'image/png'),
-    )
+    const data = await encodePng(out)
     return new File([data], 'klik-' + doc.layout + '-' + Date.now() + '.png', { type: 'image/png' })
   } finally {
     root.unmount()

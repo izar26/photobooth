@@ -1,42 +1,61 @@
-import { useEffect, useState } from 'react'
-import { Check, RefreshCw, ArrowLeftRight, Images, ArrowRight } from 'lucide-react'
+import { useState, useRef, useEffect } from 'react'
+import {
+  ArrowRight,
+  Camera,
+  Images,
+  RefreshCw,
+  Trash2,
+  ArrowLeftRight,
+  Copy,
+  Sparkles,
+} from 'lucide-react'
 import { useStore } from 'zustand'
-import { createBooth, type Photo } from './store'
+import type { BoothStore } from './store'
+import { FrameView, Thumb } from '../print/FrameView'
+import type { Template } from '../print/catalog'
 import './review.css'
 
-function Thumb({ photo }: { photo: Photo }) {
-  const [url, setUrl] = useState('')
-  useEffect(() => {
-    const u = URL.createObjectURL(photo.source)
-    setUrl(u)
-    return () => URL.revokeObjectURL(u)
-  }, [photo])
-  return <img alt="" src={url || undefined} />
-}
-
-export function Review({
-  booth,
-  retake,
-  gallery,
-  next,
-}: {
-  booth: ReturnType<typeof createBooth>
-  retake: (n: number) => void
+type Props = {
+  template: Template
+  booth: BoothStore
+  warning: boolean
+  dismiss: () => void
+  shoot: (i?: number) => void
   gallery: (i: number, f: File) => void
   next: () => void
-}) {
-  const { slots, pending, confirm, cancel, swap } = useStore(booth)
-  const [selected, select] = useState(0)
+}
+export function Review({ template, booth, warning, dismiss, shoot, gallery, next }: Props) {
+  const { slots, library, put, remove, autoFill, pending, confirm, cancel, swap } = useStore(booth)
+  const empty = slots.indexOf(null)
+  const [selected, select] = useState(Math.max(0, empty))
   const [moving, move] = useState(false)
-  const i = pending?.index ?? selected
+  const [copying, copy] = useState(false)
+  const dialog = useRef<HTMLDialogElement>(null)
+  const missing = slots.filter((s) => !s).length
+  useEffect(() => {
+    if (warning) dialog.current?.showModal()
+    else dialog.current?.close()
+  }, [warning])
+  function pick(i: number) {
+    if (moving) swap(selected, i)
+    select(i)
+    move(false)
+    copy(false)
+  }
+  function manual() {
+    move(false)
+    copy(false)
+    if (empty !== -1) select(empty)
+    dismiss()
+  }
   if (pending)
     return (
       <main className="review">
-        <h1>Ganti pose {i + 1}?</h1>
+        <h1>Ganti pose {pending.index + 1}?</h1>
         <div className="shots compare">
-          {[slots[i]!, pending.photo].map((p, j) => (
+          {[slots[pending.index]!, pending.photo].map((p, j) => (
             <figure key={p.id}>
-              <Thumb photo={p} />
+              <Thumb source={p.source} />
               <figcaption>{j ? 'Baru' : 'Sebelumnya'}</figcaption>
             </figure>
           ))}
@@ -49,60 +68,138 @@ export function Review({
         </div>
       </main>
     )
+  const filled = !!slots[selected]
   return (
-    <main className="review">
+    <main className="arrange">
       <h1>Cek fotomu</h1>
-      <p role="status">
-        {moving ? 'Pilih foto lain untuk bertukar posisi.' : 'Pilih foto untuk diganti atau ditukar.'}
-      </p>
-      <div className="shots">
-        {slots.map(
-          (p, n) =>
-            p && (
+      <FrameView template={template} slots={slots} highlight={[selected]} select={pick} />
+      <div className="arrange-tools">
+        <p role="status">
+          {moving
+            ? 'Pilih tujuan di bingkai.'
+            : 'Slot ' +
+              (selected + 1) +
+              ' dari ' +
+              slots.length +
+              ' · ' +
+              (missing ? missing + ' kosong' : 'Lengkap!')}
+        </p>
+        <div className="actions">
+          <button onClick={() => shoot(selected)}>
+            {filled ? <RefreshCw /> : <Camera />}
+            {filled ? 'Foto ulang' : 'Ambil foto'}
+          </button>
+          <label>
+            <Images />
+            Galeri
+            <input
+              type="file"
+              accept="image/jpeg,image/png"
+              onChange={(e) => {
+                const f = e.target.files?.[0]
+                if (f) gallery(selected, f)
+                e.target.value = ''
+              }}
+            />
+          </label>
+          {filled && (
+            <button
+              onClick={() => {
+                move(!moving)
+                copy(false)
+              }}
+            >
+              <ArrowLeftRight />
+              {moving ? 'Batal' : 'Tukar'}
+            </button>
+          )}
+          {filled && (
+            <button
+              onClick={() => {
+                move(false)
+                copy(false)
+                remove(selected)
+              }}
+            >
+              <Trash2 />
+              Hapus
+            </button>
+          )}
+        </div>
+        {!!library.length && (
+          <button
+            className="soft"
+            onClick={() => {
+              copy(!copying)
+              move(false)
+            }}
+            aria-expanded={copying}
+          >
+            <Copy size={18} />
+            Gunakan foto sebelumnya
+          </button>
+        )}
+        {copying && (
+          <div className="library">
+            {library.map((source, i) => (
               <button
-                key={p.id}
-                aria-label={'Pose ' + (n + 1)}
-                aria-pressed={i === n}
+                key={i}
+                aria-label={'Salin foto ' + (i + 1)}
                 onClick={() => {
-                  if (moving) swap(i, n)
-                  move(false)
-                  select(n)
+                  put(selected, source)
+                  copy(false)
+                  const remaining = booth.getState().slots.indexOf(null)
+                  if (!filled && remaining >= 0) select(remaining)
                 }}
               >
-                <Thumb photo={p} />
-                <span>
-                  {n + 1} {n === i && <Check size={16} />}
-                </span>
+                <Thumb source={source} />
               </button>
-            ),
+            ))}
+          </div>
         )}
-      </div>
-      <div className="actions">
-        <button onClick={() => retake(i)}>
-          <RefreshCw />
-          Foto ulang
+        {missing > 0 && (
+          <button className="soft" onClick={() => shoot()}>
+            Lanjut foto
+          </button>
+        )}
+        <button
+          className="primary"
+          onClick={() => {
+            move(false)
+            copy(false)
+            next()
+          }}
+        >
+          Lanjut ke editor <ArrowRight />
         </button>
-        <button aria-pressed={moving} onClick={() => move(!moving)}>
-          <ArrowLeftRight />
-          {moving ? 'Batal' : 'Tukar'}
-        </button>
-        <label>
-          <Images />
-          Galeri
-          <input
-            type="file"
-            accept="image/jpeg,image/png"
-            onChange={(e) => {
-              const f = e.target.files?.[0]
-              if (f) gallery(i, f)
-              e.target.value = ''
-            }}
-          />
-        </label>
       </div>
-      <button className="primary" onClick={next}>
-        Pilih bingkai <ArrowRight />
-      </button>
+      <dialog
+        ref={dialog}
+        className="print-dialog missing"
+        onCancel={manual}
+        aria-labelledby="missing-title"
+      >
+        <h2 id="missing-title">Masih ada {missing} slot kosong</h2>
+        <p>
+          {missing === slots.length
+            ? 'Ambil foto atau pilih dari galeri dulu.'
+            : 'Lengkapi sendiri atau gunakan salinan foto yang sudah ada. Foto yang terisi tetap di tempatnya.'}
+        </p>
+        <button
+          className="primary"
+          disabled={missing === slots.length}
+          onClick={() => {
+            autoFill()
+            dismiss()
+          }}
+        >
+          <Sparkles />
+          Isi otomatis
+        </button>
+        <button className="soft" onClick={manual}>
+          Isi manual
+        </button>
+      </dialog>
     </main>
   )
 }
