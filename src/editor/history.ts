@@ -1,5 +1,4 @@
-import type { Edits } from './model'
-export function history(initial: Edits) {
+export function history<T>(initial: T) {
   let steps = [initial],
     index = 0
   return {
@@ -12,7 +11,7 @@ export function history(initial: Edits) {
     get canRedo() {
       return index < steps.length - 1
     },
-    commit(next: Edits) {
+    commit(next: T) {
       if (next === steps[index]) return
       steps = steps.slice(0, index + 1)
       steps.push(next)
