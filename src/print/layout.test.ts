@@ -8,9 +8,9 @@ test.each([
   const print = layout(id)
   expect(print.width).toBe(width)
   expect(print.height).toBe(1800)
-  expect(print.slots).toEqual([24, 440, 856, 1272].flatMap(y =>
-    columns.map(x => ({ x, y, w, h: 408 })),
-  ))
+  expect(print.slots.map(({ x, y, w, h }) => ({ x, y, w, h }))).toEqual(
+    [24, 440, 856, 1272].flatMap((y) => columns.map((x) => ({ x, y, w, h: 408 }))),
+  )
 
   const last = print.slots.at(-1)!
   expect(width - (last.x + last.w)).toBe(24)

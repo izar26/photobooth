@@ -102,3 +102,27 @@ export function ticketArt() {
       .join(''),
   )
 }
+
+export function postcardArt() {
+  return svg(
+    1200,
+    1500,
+    `
+ <g transform="rotate(-4 600 660)">
+ <path d="M90 593 C90 -86 1110 -86 1110 593 V1235 H90 Z" stroke="#355746" stroke-width="6"/>
+ </g>
+ ${stamp('star', 150, 258, 5, 2.4)}${stamp('star', 92, 329, 12, 0.85)}
+ ${stamp('flower', 1043, 250, 22, 2.2)}${stamp('flower', 160, 1179, -18, 1.8)}
+ <text x="600" y="1378" text-anchor="middle" fill="#355746" stroke="none" font-family="Georgia,serif" font-size="96" font-weight="bold" font-style="italic">With love, klik!</text>`,
+  )
+}
+export function ribbonArt() {
+  return svg(
+    1200,
+    1800,
+    `
+ ${stamp('bow', 600, 438, -8, 1.65)}${stamp('heart', 110, 842, -9, 1.22)}${stamp('star', 1120, 850, 7, 1.5)}
+ <path d="M40 1682H312M888 1682H1160" stroke="#b74759" stroke-dasharray="12 14"/>
+ <text x="600" y="1715" text-anchor="middle" fill="#9e2943" stroke="none" font-family="Georgia,serif" font-size="87" font-style="italic" font-weight="bold">Sweet days</text>`,
+  )
+}

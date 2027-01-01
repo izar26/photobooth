@@ -1,10 +1,11 @@
 import { layout, type Layout } from './layout'
-import { artwork, stickers, ticketArt } from './art'
+import { artwork, stickers, ticketArt, postcardArt, ribbonArt } from './art'
 export type Frame = {
   id: string
   name: string
   paper: string
   preview: string
+  background?: string
   art: Partial<Record<Layout, string>>
 }
 export const frames: Frame[] = [
@@ -64,3 +65,19 @@ export async function checkFrame(id: Layout, file: Blob): Promise<Validation> {
     return { ...invalid, slots: [] }
   }
 }
+frames.push(
+  {
+    id: 'postcard',
+    name: 'With Love',
+    paper: '#e4ecd7',
+    preview: stickers.flower,
+    art: { single: postcardArt() },
+  },
+  {
+    id: 'ribbon',
+    name: 'Sweet Days',
+    paper: '#ffe5e8',
+    preview: stickers.bow,
+    art: { mixed: ribbonArt() },
+  },
+)

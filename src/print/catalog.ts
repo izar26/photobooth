@@ -1,34 +1,53 @@
 import { frames, type Frame } from './frames'
-import { layout, type Layout } from './layout'
+import { layout, type Layout, type Geometry, type Pair } from './layout'
 import type { Photo } from '../session/store'
-
-export type Template = { theme: Frame; format: Layout; name: string; groups: number[][] }
-function template(themeId: string, format: Layout, paired = false): Template {
+export type Mode = 'same' | 'different'
+export type Template = {
+  id: string
+  theme: Frame
+  format: Layout
+  name: string
+  category: string
+  mode: Mode
+  groups: number[][]
+}
+export function groupsFor(g: Geometry, mode: Mode, links: Pair[] = g.pairs) {
+  const groups: number[][] = []
+  const seen = new Set<number>()
+  for (const i of g.order) {
+    if (seen.has(i)) continue
+    const pair = mode === 'same' && links.find((p) => p.includes(i))
+    const group = pair ? [i, pair[0] === i ? pair[1] : pair[0]] : [i]
+    groups.push(group)
+    group.forEach((n) => seen.add(n))
+  }
+  return groups
+}
+export function inMode(t: Template, mode: Mode): Template {
+  return { ...t, mode, groups: groupsFor(layout(t.format), mode) }
+}
+function template(themeId: string, format: Layout, category: string): Template {
   const theme = frames.find((f) => f.id === themeId)!
-  const groups = layout(format).slots.map((_, i) => [i])
   return {
+    id: themeId + '-' + format,
     theme,
     format,
-    name: paired ? 'Studio Duo' : theme.name,
-    groups: paired
-      ? [
-          [0, 1],
-          [2, 3],
-          [4, 5],
-          [6, 7],
-        ]
-      : groups,
+    name: theme.name,
+    category,
+    mode: 'different',
+    groups: groupsFor(layout(format), 'different'),
   }
 }
 export const catalog = [
-  template('lilac', 'sheet'),
-  template('theater', 'ticket'),
-  template('mono', 'strip'),
-  template('cherry', 'strip'),
-  template('lilac', 'strip'),
-  template('mono', 'sheet'),
-  template('cherry', 'sheet'),
-  template('mono', 'sheet', true),
+  template('lilac', 'sheet', 'Manis'),
+  template('theater', 'ticket', 'Vintage'),
+  template('postcard', 'single', 'Vintage'),
+  template('ribbon', 'mixed', 'Manis'),
+  template('mono', 'strip', 'Minimalis'),
+  template('cherry', 'strip', 'Manis'),
+  template('lilac', 'strip', 'Manis'),
+  template('mono', 'sheet', 'Minimalis'),
+  template('cherry', 'sheet', 'Manis'),
 ]
 export function remainingGroups(template: Template, slots: (Photo | null)[]) {
   return template.groups.map((g) => g.filter((i) => !slots[i])).filter((g) => g.length > 0)
