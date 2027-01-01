@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useId, useEffect, useState } from 'react'
 import { Plus } from 'lucide-react'
 import { catalog, type Template } from './catalog'
 import { layout } from './layout'
@@ -23,14 +23,35 @@ type Props = {
 }
 export function FrameView({ template, slots, highlight = [], select }: Props) {
   const { theme, format, groups } = template
-  const geo = layout(format)
+  const geo = layout(format),
+    uid = useId().replace(/:/g, '')
   return (
     <div
       className={'frame-view ' + format}
-      style={{ background: theme.paper, aspectRatio: geo.width / geo.height }}
+      style={{
+        backgroundColor: theme.paper,
+        backgroundImage: theme.background ? 'url(' + theme.background + ')' : undefined,
+        backgroundSize: '100% 100%',
+        aspectRatio: geo.width / geo.height,
+      }}
     >
-      {geo.slots.map(({ x, y, w, h }, i) => {
+      <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden>
+        <defs>
+          {geo.slots.map(
+            (s) =>
+              s.mask && (
+                <clipPath key={s.id} id={uid + 'slot' + s.id} clipPathUnits="objectBoundingBox">
+                  <path d={s.mask} />
+                </clipPath>
+              ),
+          )}
+        </defs>
+      </svg>
+      {geo.slots.map(({ x, y, w, h, mask, angle, z }, i) => {
         const style = {
+          zIndex: z,
+          transform: 'rotate(' + angle + 'deg)',
+          clipPath: mask ? 'url(#' + uid + 'slot' + i + ')' : undefined,
           left: (x / geo.width) * 100 + '%',
           top: (y / geo.height) * 100 + '%',
           width: (w / geo.width) * 100 + '%',
@@ -76,7 +97,12 @@ export function FrameView({ template, slots, highlight = [], select }: Props) {
           </div>
         )
       })}
-      <img src={theme.art[format]} className="frame-overlay" alt="" />
+      <img
+        src={theme.art[format]}
+        style={{ zIndex: 1 + Math.max(...geo.slots.map((s) => s.z)) }}
+        className="frame-overlay"
+        alt=""
+      />
     </div>
   )
 }

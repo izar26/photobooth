@@ -1,3 +1,4 @@
+import { owners } from './geometry'
 import { layout, type Layout } from './layout'
 import { artwork, stickers, ticketArt, postcardArt, ribbonArt } from './art'
 export type Frame = {
@@ -30,13 +31,20 @@ frames.push({
 
 type Validation = { ok: true } | { ok: false; reason: 'png' | 'size' | 'coverage'; slots: number[] }
 export function validatePixels(id: Layout, data: Uint8ClampedArray): Validation {
-  const { width, slots } = layout(id)
+  const g = layout(id),
+    map = owners(g)
   const blocked: number[] = []
-  slots.forEach(({ x, y, w, h }, i) => {
-    let clear = 0
-    for (let row = y; row < y + h; row++)
-      for (let col = x; col < x + w; col++) if (data[(row * width + col) * 4 + 3] <= 25) clear++
-    if (clear * 10 < w * h * 7) blocked.push(i + 1)
+  g.slots.forEach(({ x, y, w, h }, i) => {
+    let clear = 0,
+      total = 0
+    for (let row = map ? 0 : y; row < (map ? g.height : y + h); row++)
+      for (let col = map ? 0 : x; col < (map ? g.width : x + w); col++) {
+        const offset = (row * g.width + col) * 4
+        if (map && (map[offset + 3] < 128 || map[offset] !== i + 1)) continue
+        total++
+        if (data[offset + 3] <= 25) clear++
+      }
+    if (!total || clear * 10 < total * 7) blocked.push(i + 1)
   })
   return blocked.length ? { ok: false, reason: 'coverage', slots: blocked } : { ok: true }
 }

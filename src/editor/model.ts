@@ -12,6 +12,7 @@ export type Edits = {
   paper: string
   date: string
   crops: Record<string, Crop>
+  filters: Record<string, Edits['filter'] | undefined>
   filter: 'Asli' | 'Hangat' | 'Hitam Putih'
   art: Art[]
 }
@@ -24,6 +25,7 @@ export function initialEdits(): Edits {
     paper: '#fffaf5',
     date: '',
     crops: {},
+    filters: {},
     filter: 'Asli',
     art: [],
   }

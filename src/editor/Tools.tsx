@@ -1,3 +1,4 @@
+import { hitSlot, slotMatrix } from '../print/geometry'
 import { useRef, useState, type PointerEvent } from 'react'
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Trash2 } from 'lucide-react'
 import { stickers } from '../print/art'
@@ -73,9 +74,11 @@ export function Tools({
         },
       }
     } else if (tab === 'Foto') {
-      const n = slots.findIndex((s) => p.x >= s.x && p.y >= s.y && p.x < s.x + s.w && p.y < s.y + s.h)
+      const n = hitSlot(layout(doc.layout), p.x, p.y)
       if (n < 0) return
       setPose(n)
+      const inverse = slotMatrix(slots[n]).inverse(),
+        start = inverse.transformPoint(p)
       const target = doc.photos[n].id,
         c = e.crops[target] ?? center
       drag.current = {
@@ -86,8 +89,8 @@ export function Tools({
             ...e.crops,
             [target]: {
               ...c,
-              u: clamp(c.u + (p.x - q.x) / slots[n].w),
-              v: clamp(c.v + (p.y - q.y) / slots[n].h),
+              u: clamp(c.u + (start.x - inverse.transformPoint(q).x) / slots[n].w),
+              v: clamp(c.v + (start.y - inverse.transformPoint(q).y) / slots[n].h),
             },
           },
         }),

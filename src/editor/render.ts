@@ -1,3 +1,4 @@
+import { layers, slotMatrix, slotPath } from '../print/geometry'
 import { layout } from '../print/layout'
 import { frames } from '../print/frames'
 import { stickers } from '../print/art'
@@ -51,7 +52,7 @@ export function icon(key: string) {
 }
 
 export async function paper(doc: Composition) {
-  const { width, height, slots } = layout(doc.layout)
+  const { width, height } = layout(doc.layout)
   const out = canvas(width, height),
     ctx = out.getContext('2d')!,
     e = doc.edits
@@ -59,28 +60,34 @@ export async function paper(doc: Composition) {
   const overlay = await load(e.custom ?? frame.art[doc.layout]!)
   ctx.fillStyle = e.paper
   ctx.fillRect(0, 0, width, height)
-  for (const [i, slot] of slots.entries()) {
+  if (frame.background && !e.custom) ctx.drawImage(await load(frame.background), 0, 0, width, height)
+  for (const slot of layers(layout(doc.layout))) {
+    const i = slot.id
     const p = doc.photos[i],
       image = await decode(p.source)
-    const r = cover({ w: image.width, h: image.height }, slot, e.crops[p.id])
-    ctx.save()
-    ctx.beginPath()
-    ctx.rect(slot.x, slot.y, slot.w, slot.h)
-    ctx.clip()
-    ctx.drawImage(image, r.x, r.y, r.w, r.h)
-    ctx.restore()
-    if (e.filter !== 'Asli') {
-      const pixels = ctx.getImageData(slot.x, slot.y, slot.w, slot.h),
+    const r = cover({ w: image.width, h: image.height }, { ...slot, x: 0, y: 0 }, e.crops[p.id])
+    const filter = e.filters[p.id] ?? e.filter
+    const tile = canvas(slot.w, slot.h),
+      local = tile.getContext('2d')!
+    local.drawImage(image, r.x, r.y, r.w, r.h)
+    if (filter !== 'Asli') {
+      const pixels = local.getImageData(0, 0, slot.w, slot.h),
         a = pixels.data
       for (let j = 0; j < a.length; j += 4) {
-        if (e.filter === 'Hangat') {
+        if (filter === 'Hangat') {
           a[j] = a[j] * 1.05 + 5
           a[j + 1] += 2
           a[j + 2] *= 0.91
         } else a[j] = a[j + 1] = a[j + 2] = a[j] * 0.299 + a[j + 1] * 0.587 + a[j + 2] * 0.114
       }
-      ctx.putImageData(pixels, slot.x, slot.y)
+      local.putImageData(pixels, 0, 0)
     }
+    ctx.save()
+    ctx.setTransform(slotMatrix(slot))
+    ctx.clip(slotPath(slot))
+    ctx.drawImage(tile, 0, 0)
+    ctx.restore()
+    tile.width = 0
   }
   ctx.drawImage(overlay, 0, 0)
   if (e.date) {
