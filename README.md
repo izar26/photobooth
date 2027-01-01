@@ -1,10 +1,14 @@
 # klik! · Photobooth personal
 
-Tekan **Mulai foto** lalu pilih bingkai. Setiap jepretan atau foto dari galeri langsung mengisi slot yang ditandai. Theater Ticket memakai delapan foto, sedangkan Studio Duo menempatkan setiap foto di dua slot sekaligus.
+Tekan **Mulai foto** dan pilih salah satu dari sembilan bingkai. Pratinjau muncul sebelum izin kamera diminta. Simpan bingkai favorit lewat ikon hati. Jika desain memiliki pasangan, pilih **Berbeda** atau **Foto sama**. Sweet Days mengisi lima slot dalam tiga jepretan saat dipasangkan. With Love memakai satu foto.
 
-Tekan **Selesai foto** kapan saja. Jika ada slot kosong, pilih **Isi manual** untuk memakai kamera, galeri atau foto sebelumnya. **Isi otomatis** menyalin foto yang sudah ada tanpa mengganti slot terisi. Cek susunannya, lalu buka editor untuk menghias dan menyimpan PNG. Semua slot harus terisi sebelum masuk editor.
+Setiap jepretan atau gambar JPEG/PNG dari galeri mengisi slot yang ditandai. Tekan **Selesai foto** kapan saja. Gunakan **Isi manual** untuk memilih dari kamera, galeri atau koleksi sesi. **Isi otomatis** mengisi slot kosong dari foto yang sudah terpasang. Semua slot wajib terisi sebelum masuk editor.
 
-Foto dan bingkai pribadi ada di memori tab. Simpan hasil sebelum memuat ulang atau menutup halaman. Aplikasi mengunduh aset lokal dari hosting. Berkas foto hanya keluar dari aplikasi jika pengguna memilih tujuan lewat menu berbagi perangkat.
+**Sinkronkan salinan** mengatur foto ulang, penggantian, hapus, crop dan efek per foto untuk satu pasangan. Matikan untuk mengedit masing-masing. Bila dua versi berbeda disambungkan kembali, pilih versi yang ingin dipakai.
+
+**Ganti bingkai** atau **Coba bingkai lain** menyimpan draf per desain dan mode. Pilih foto sesuai urutan saat beralih ke desain yang lebih kecil. Draf yang pernah dipakai dapat dilanjutkan lengkap dengan hiasan dan riwayatnya. **2 hasil** menyatukan dua salinan seluruh lembar ke satu PNG.
+
+Foto dan bingkai pribadi ada di memori tab. Hanya ID favorit yang disimpan di penyimpanan lokal. Mulai sesi baru untuk mengosongkan semua draf dan foto. Simpan hasil sebelum memuat ulang atau menutup halaman. Aplikasi mengunduh aset lokal dari hosting. Berkas foto hanya keluar dari aplikasi jika pengguna memilih tujuan lewat menu berbagi perangkat.
 
 ## Menjalankan proyek
 
@@ -32,6 +36,8 @@ Gunakan preset Vite, Node 24, direktori proyek ini, perintah build `npm run buil
 
 ## Panduan
 
+- [Spesifikasi bingkai fleksibel](docs/superpowers/specs/2027-01-01-frame-fleksibel.md)
+- [Rencana bingkai fleksibel](docs/superpowers/plans/2027-01-01-frame-fleksibel.md)
 - [Menambah bingkai dan ukuran template](docs/panduan-bingkai.md)
 - [Catatan pengujian](docs/verifikasi.md)
 - [Spesifikasi](docs/superpowers/specs/2026-12-31-photobooth-design.md)
