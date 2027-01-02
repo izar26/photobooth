@@ -244,7 +244,7 @@ dialog.missing {
   margin-inline: 10px auto;
   color: var(--muted);
 }
-.slot-toolbar button {
+.slot-toolbar button:not(.slot-picker) {
   border-radius: 50%;
 }
 .slot-toolbar button:disabled {
@@ -256,16 +256,6 @@ dialog.missing {
   padding: 0 14px;
   border-radius: 30px;
   background: #f2e3ff;
-}
-.slot-select {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  opacity: 0;
-  cursor: pointer;
-}
-.slot-picker:focus-within {
-  outline: 3px solid #744698;
 }
 .slot-actions {
   padding: 6px 0;

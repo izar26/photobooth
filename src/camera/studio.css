@@ -92,7 +92,6 @@
   gap: 8px;
   width: 100%;
 }
-.camera-options label,
 .camera-options button,
 .camera-retry {
   position: relative;
@@ -102,31 +101,11 @@
   padding-inline: 12px;
   font-size: 15px;
 }
-.camera-options label {
-  min-width: 0;
-  flex: 1;
-}
-.camera-options select {
-  appearance: none;
-  flex: 1;
-  min-width: 0;
-  width: 100%;
-  text-overflow: ellipsis;
-  min-height: 44px;
-  cursor: pointer;
-}
-.camera-options label svg {
-  flex: none;
-  pointer-events: none;
-}
-.camera-options label:has(select:focus-visible),
 .gallery-input:has(input:focus-visible) {
   outline: 3px solid #744698;
   outline-offset: 4px;
 }
-.camera-options select:focus-visible {
-  outline: none;
-}
+
 .camera-options button[aria-pressed='true'] {
   background: #f2e3ff;
   border-color: #ac87c5;
@@ -170,7 +149,6 @@
     width: min(100%, 420px);
     gap: 12px;
   }
-  .camera-options label,
   .camera-options button {
     padding-inline: 8px;
     font-size: 14px;

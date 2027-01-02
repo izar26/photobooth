@@ -1,3 +1,4 @@
+import { Dropdown } from '../Dropdown'
 import { LinkControl } from './LinkControl'
 import { targets } from './links'
 import { useState, useRef, useEffect } from 'react'
@@ -13,7 +14,6 @@ import {
   Undo2,
   Redo2,
   Check,
-  ChevronDown,
 } from 'lucide-react'
 import { useStore } from 'zustand'
 import type { BoothStore } from './store'
@@ -88,25 +88,22 @@ export function Review({ template, booth, warning, dismiss, shoot, gallery, next
       />
       <div className="arrange-tools">
         <div className="slot-toolbar">
-          <label className="slot-picker">
-            Slot{' '}
-            {targets(state, selected)
-              .map((i) => i + 1)
-              .join(' + ')}{' '}
-            <ChevronDown size={16} />
-            <select
-              className="slot-select"
-              aria-label={moving ? 'Tujuan tukar' : 'Pilih slot'}
-              value={selected}
-              onChange={(e) => pick(Number(e.target.value))}
-            >
-              {slots.map((p, i) => (
-                <option key={i} value={i}>
-                  Slot {i + 1} · {p ? 'Terisi' : 'Kosong'}
-                </option>
-              ))}
-            </select>
-          </label>
+          <Dropdown
+            className="slot-picker"
+            label={moving ? 'Tujuan tukar' : 'Pilih slot'}
+            value={String(selected)}
+            display={
+              'Slot ' +
+              targets(state, selected)
+                .map((i) => i + 1)
+                .join(' + ')
+            }
+            onChange={(value) => pick(Number(value))}
+            options={slots.map((p, i) => ({
+              value: String(i),
+              label: 'Slot ' + (i + 1) + ' · ' + (p ? 'Terisi' : 'Kosong'),
+            }))}
+          />
           <span role="status">
             {missing ? (
               missing + ' kosong'

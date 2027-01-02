@@ -1,0 +1,101 @@
+button.dropdown {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  text-align: left;
+  font-weight: 800;
+}
+.dropdown-value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dropdown svg {
+  flex: none;
+}
+.dropdown.dropdown[data-state='open'] {
+  border-color: #9864b7;
+  box-shadow: 0 0 0 3px #cc99ed45;
+}
+.dropdown[data-state='open'] .dropdown-arrow {
+  transform: rotate(180deg);
+}
+.dropdown-menu {
+  z-index: 100;
+  width: max(205px, var(--radix-select-trigger-width));
+  max-width: calc(100vw - 20px);
+  max-height: min(340px, var(--radix-select-content-available-height));
+  overflow: hidden;
+  border-radius: 18px;
+  background: #fffdf7;
+  color: var(--ink);
+  border: 1px solid #c7a997;
+  box-shadow:
+    0 10px 30px #48201025,
+    0 3px 4px #48201010;
+}
+.dropdown-menu .dropdown-list {
+  padding: 5px;
+  scrollbar-width: thin;
+  scrollbar-color: #bda5cc transparent;
+  overscroll-behavior: contain;
+}
+.dropdown-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  gap: 8px;
+  padding: 8px 12px;
+  font-size: 15px;
+  font-weight: 750;
+  line-height: 1.35;
+  border-radius: 13px;
+  overflow-wrap: anywhere;
+  user-select: none;
+  cursor: pointer;
+  outline: none;
+}
+.dropdown-option[data-highlighted] {
+  background: #f6ecdf;
+}
+.dropdown-option[data-state='checked'] {
+  background: #f2e3ff;
+  font-weight: 850;
+}
+.dropdown-option[data-state='checked'][data-highlighted] {
+  background: #ead4fc;
+}
+.dropdown-option svg {
+  color: #673b86;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dropdown-arrow {
+    transition: transform 0.16s ease;
+  }
+  .dropdown-menu {
+    transform-origin: var(--radix-select-content-transform-origin);
+    animation: dropdown-open 0.13s ease-out;
+  }
+  @keyframes dropdown-open {
+    from {
+      opacity: 0;
+      transform: scale(0.975);
+    }
+  }
+}
+.dropdown-menu .dropdown-list::-webkit-scrollbar {
+  display: block;
+  width: 7px;
+}
+.dropdown-list::-webkit-scrollbar-thumb {
+  background: #bda5cc;
+  border-radius: 8px;
+}
+.dropdown-option:focus-visible {
+  outline: 2px solid #83529f;
+  outline-offset: -2px;
+}

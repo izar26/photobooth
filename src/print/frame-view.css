@@ -250,7 +250,7 @@
   .camera-settings {
     grid-template-columns: 1fr 1fr;
   }
-  .camera-settings .camera-options:has(select) {
+  .camera-settings .camera-options:has(.dropdown) {
     grid-column: 1/-1;
   }
 }

@@ -47,7 +47,7 @@ test('enam foto dari galeri bisa dilengkapi tanpa kamera', async ({ page }) => {
     })),
   )
   await expect(page.locator('.arrange .filled')).toHaveCount(6)
-  await expect(page.getByLabel('Pilih slot')).toHaveValue('6')
+  await expect(page.getByRole('combobox', { name: 'Pilih slot' })).toHaveText('Slot 7')
   await click('Lanjut ke editor')
   await expect(page.getByRole('dialog')).toContainText('2 slot kosong')
   await click('Isi otomatis')

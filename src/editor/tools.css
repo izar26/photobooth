@@ -20,7 +20,7 @@
   min-width: 0;
 }
 .tools input,
-.tools select {
+.tools .dropdown {
   background: #fffaf7;
   max-width: 74%;
   min-width: 44px;
@@ -31,7 +31,7 @@
   accent-color: #794a8d;
 }
 .tools input:not([type='color']),
-.tools select {
+.tools .dropdown {
   flex: auto;
   min-width: 0;
 }

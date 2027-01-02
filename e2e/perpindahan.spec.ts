@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test'
 import { PNG } from 'pngjs'
 import { readFile } from 'node:fs/promises'
-import { begin, camera, gallery, png } from './media'
+import { chooseOption, begin, camera, gallery, png } from './media'
 const buttons = (p: Page) => (name: string) => p.getByRole('button', { name, exact: true })
 test('draf tiket kembali utuh setelah strip dan satu slot', async ({ page }) => {
   await gallery(page, 8, 6, 'Theater Ticket')
@@ -24,7 +24,7 @@ test('draf tiket kembali utuh setelah strip dan satu slot', async ({ page }) => 
   await click('Coba bingkai lain', 'Theater Ticket 8 slot', 'Lanjutkan desain')
   await expect(page.locator('.arrange .filled')).toHaveCount(8)
   await click('Lanjut ke editor', 'Hias', 'Teks')
-  await page.getByLabel('Pilih', { exact: false }).selectOption({ label: '1. Satu hari' })
+  await chooseOption(page, 'Pilih hiasan', '1. Satu hari')
   await expect(page.getByRole('textbox', { name: 'Teks' })).toHaveValue('Satu hari')
 })
 test('mixed tiga jepretan, pisah, batal sambung, sambung dan undo', async ({ page }) => {
@@ -49,9 +49,9 @@ test('mixed tiga jepretan, pisah, batal sambung, sambung dan undo', async ({ pag
   await expect(b('Sinkronkan salinan')).toHaveCount(0)
   await b('Lanjut ke editor').click()
   await b('Hias').click()
-  await page.getByLabel('Efek foto ini').selectOption('Hangat')
-  await page.getByLabel('Pose', { exact: false }).selectOption('1')
-  await expect(page.getByLabel('Efek foto ini')).toHaveValue('Hangat')
+  await chooseOption(page, 'Efek foto ini', 'Hangat')
+  await chooseOption(page, 'Pose', 'Foto 2')
+  await expect(page.getByRole('combobox', { name: 'Efek foto ini' })).toHaveText('Hangat')
 })
 test('dua hasil menyalin seluruh lembar dan kembali ke satu', async ({ page }) => {
   await gallery(page, 8, 4, 'Theater Ticket', true)

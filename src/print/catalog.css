@@ -314,21 +314,9 @@ body:has(.frame-dialog[open]) {
 .size-filter:focus-within {
   outline: 3px solid #744698;
 }
-.size-filter {
-  position: relative;
-  padding: 0;
-}
-.size-filter svg {
-  position: absolute;
-  right: 14px;
-  pointer-events: none;
-}
-.size-filter select {
-  cursor: pointer;
-  outline: none;
-  appearance: none;
-  padding: 6px 36px 6px 16px;
-  min-height: 46px;
+button.size-filter {
+  padding: 6px 15px;
+  flex: none;
 }
 .shelf-info {
   justify-content: space-between;
@@ -361,12 +349,10 @@ body:has(.frame-dialog[open]) {
     gap: 7px;
     margin-bottom: 10px;
   }
-  .size-filter select {
+  button.size-filter {
     font-size: 14px;
-    padding: 6px 28px 6px 12px;
-  }
-  .size-filter svg {
-    right: 8px;
+    padding: 6px 10px;
+    gap: 5px;
   }
   .search-design {
     gap: 7px;

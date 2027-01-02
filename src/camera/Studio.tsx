@@ -1,3 +1,4 @@
+import { Dropdown } from '../Dropdown'
 import { type CSSProperties, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
   Camera,
@@ -370,32 +371,29 @@ export function Studio({
                 ))}
               </div>
               <div className="camera-options">
-                <label>
-                  <SwitchCamera aria-hidden />
-                  <select
-                    aria-label="Pilih kamera"
-                    value={byDevice ? deviceId : direction}
-                    onChange={(event) => {
-                      const value = event.target.value
-                      switchCamera(
-                        value === 'user' || value === 'environment' ? value : { deviceId: value },
-                      )
-                    }}
-                  >
-                    {!byDevice && (
-                      <>
-                        <option value="user">Kamera depan</option>
-                        <option value="environment">Kamera belakang</option>
-                      </>
-                    )}
-                    {devices.map((device, i) => (
-                      <option value={device.deviceId} key={device.deviceId}>
-                        {device.label || 'Kamera ' + (i + 1)}
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown size={16} aria-hidden />
-                </label>
+                <Dropdown
+                  label="Pilih kamera"
+                  icon={<SwitchCamera aria-hidden />}
+                  disabled={running}
+                  value={byDevice ? deviceId : direction}
+                  options={[
+                    ...(!byDevice
+                      ? [
+                          { value: 'user', label: 'Kamera depan' },
+                          { value: 'environment', label: 'Kamera belakang' },
+                        ]
+                      : []),
+                    ...devices.map((device, i) => ({
+                      value: device.deviceId,
+                      label: device.label || 'Kamera ' + (i + 1),
+                    })),
+                  ]}
+                  onChange={(value) =>
+                    switchCamera(
+                      value === 'user' || value === 'environment' ? value : { deviceId: value },
+                    )
+                  }
+                />
               </div>
               <div className="camera-options">
                 <button aria-pressed={mirror} onClick={() => setMirror(!mirror)}>

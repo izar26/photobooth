@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { gallery } from './media'
+import { chooseOption, gallery } from './media'
 
 test('gangguan jaringan mempertahankan sesi', async ({ page }) => {
   await gallery(page, 4)
@@ -42,7 +42,7 @@ test('teks panjang pada strip', async ({ page }) => {
   const text = 'Selamat Ulang Tahun Sahabatku!!!'
   for (const name of ['Lanjut ke editor', 'Hias', 'Teks', '+ Tambah teks'])
     await page.getByRole('button', { name, exact: true }).click()
-  await page.getByLabel('Font').selectOption('Nunito')
+  await chooseOption(page, 'Font', 'Nunito')
   await page.getByRole('textbox', { name: 'Teks' }).fill(text)
   await expect.poll(() => page.evaluate(() => (window as any).labels)).toContain(text)
 })

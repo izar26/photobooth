@@ -1,5 +1,6 @@
+import { Dropdown } from '../Dropdown'
 import { useState, useRef } from 'react'
-import { Heart, Search, ChevronDown, X, ArrowUp } from 'lucide-react'
+import { Heart, Search, X, ArrowUp } from 'lucide-react'
 import { catalog, inMode, type Template } from './catalog'
 import { FrameView } from './FrameView'
 import { FramePreview, type Choose } from './FramePreview'
@@ -90,17 +91,16 @@ export function Catalog({
             </button>
           )}
         </div>
-        <label className="size-filter">
-          <select aria-label="Jumlah slot" value={size} onChange={(e) => setSlots(e.target.value)}>
-            <option value="">Semua slot</option>
-            {sizes.map((n) => (
-              <option key={n} value={n}>
-                {n} slot
-              </option>
-            ))}
-          </select>
-          <ChevronDown size={16} aria-hidden />
-        </label>
+        <Dropdown
+          className="size-filter"
+          label="Jumlah slot"
+          value={size}
+          onChange={setSlots}
+          options={[
+            { value: '', label: 'Semua slot' },
+            ...sizes.map((n) => ({ value: String(n), label: n + ' slot' })),
+          ]}
+        />
       </div>
       <div className="categories" role="group" aria-label="Kategori">
         {['Semua', 'Favorit', ...new Set(catalog.map((t) => t.category))].map((f) => (

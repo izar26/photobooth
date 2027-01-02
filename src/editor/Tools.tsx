@@ -1,3 +1,4 @@
+import { Dropdown } from '../Dropdown'
 import { LinkControl } from '../session/LinkControl'
 import type { BoothStore } from '../session/store'
 import type { Template } from '../print/catalog'
@@ -16,6 +17,7 @@ type Drag = { start: Point; edit: (point: Point) => Edits }
 let serial = 0
 const unique = () => String(++serial)
 const labels = ['Bunga', 'Hati', 'Bintang', 'Ceri', 'Pita', 'Senyum']
+const filters = ['Asli', 'Hangat', 'Hitam Putih'] as const
 export function Tools({
   booth,
   template,
@@ -193,15 +195,12 @@ export function Tools({
           <div className="lineup">
             <label>
               Filter
-              <select
-                aria-label="Filter"
+              <Dropdown
+                label="Filter"
                 value={e.filter}
-                onChange={(ev) => commit({ ...e, filter: ev.target.value as Edits['filter'] })}
-              >
-                {['Asli', 'Hangat', 'Hitam Putih'].map((f) => (
-                  <option key={f}>{f}</option>
-                ))}
-              </select>
+                onChange={(value) => commit({ ...e, filter: value as Edits['filter'] })}
+                options={filters}
+              />
             </label>
             <label>
               Kertas
@@ -222,35 +221,30 @@ export function Tools({
           </label>
           <label>
             Pose
-            <select value={pose} onChange={(ev) => setPose(+ev.target.value)}>
-              {slots.map((_, i) => (
-                <option key={i} value={i}>
-                  Foto {i + 1}
-                </option>
-              ))}
-            </select>
+            <Dropdown
+              label="Pose"
+              value={String(pose)}
+              onChange={(value) => setPose(Number(value))}
+              options={slots.map((_, i) => ({ value: String(i), label: 'Foto ' + (i + 1) }))}
+            />
           </label>
           <LinkControl booth={booth} template={template} index={pose} />
           <label>
             Efek foto ini
-            <select
-              aria-label="Efek foto ini"
+            <Dropdown
+              label="Efek foto ini"
               value={e.filters[photo.id] ?? ''}
-              onChange={(ev) =>
+              onChange={(value) =>
                 commit({
                   ...e,
                   filters: {
                     ...e.filters,
-                    [photo.id]: (ev.target.value || undefined) as Edits['filter'] | undefined,
+                    [photo.id]: (value || undefined) as Edits['filter'] | undefined,
                   },
                 })
               }
-            >
-              <option value="">Ikuti semua foto</option>
-              {['Asli', 'Hangat', 'Hitam Putih'].map((f) => (
-                <option key={f}>{f}</option>
-              ))}
-            </select>
+              options={[{ value: '', label: 'Ikuti semua foto' }, ...filters]}
+            />
           </label>
           <Slider
             title="Zoom"
@@ -296,14 +290,18 @@ export function Tools({
         <>
           <label>
             Pilih
-            <select value={id} onChange={(ev) => setId(ev.target.value)}>
-              <option value="">Pilih hiasan</option>
-              {items.map((a, i) => (
-                <option key={a.id} value={a.id}>
-                  {i + 1}. {a.kind === 'text' ? a.value : tab}
-                </option>
-              ))}
-            </select>
+            <Dropdown
+              label="Pilih hiasan"
+              value={id}
+              onChange={setId}
+              options={[
+                { value: '', label: 'Pilih hiasan' },
+                ...items.map((a, i) => ({
+                  value: a.id,
+                  label: i + 1 + '. ' + (a.kind === 'text' ? a.value : tab),
+                })),
+              ]}
+            />
           </label>
           {selected && (
             <>
@@ -320,11 +318,13 @@ export function Tools({
                   <div className="lineup">
                     <label>
                       Font
-                      <select value={selected.font} onChange={(ev) => update({ font: ev.target.value })}>
-                        {['Caveat', 'Fraunces', 'Nunito'].map((f) => (
-                          <option key={f}>{f}</option>
-                        ))}
-                      </select>
+                      <Dropdown
+                        label="Font"
+                        previewFont
+                        value={selected.font}
+                        onChange={(font) => update({ font })}
+                        options={['Caveat', 'Fraunces', 'Nunito']}
+                      />
                     </label>
                     <label>
                       Warna

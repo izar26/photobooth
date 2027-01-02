@@ -7,7 +7,11 @@ import { Studio } from './Studio'
 import * as device from './device'
 import { createShutter } from './shutter'
 
+// jsdom does not implement native pointer capture or scrolling.
 function setup() {
+  if (!Element.prototype.hasPointerCapture) Element.prototype.hasPointerCapture = () => false
+  if (!Element.prototype.scrollIntoView) Element.prototype.scrollIntoView = () => {}
+
   const track = Object.assign(new EventTarget(), {
     stop: vi.fn(),
     getSettings: () => ({ facingMode: 'user', deviceId: 'front' }),
@@ -64,8 +68,8 @@ test('izin ditolak, galeri, coba lagi, pindah kamera dan kamera terputus', async
   await user.upload(screen.getByLabelText('Pilih dari galeri'), file)
   expect(onFile).toHaveBeenCalledWith(file)
   await user.click(screen.getByRole('button', { name: 'Coba lagi' }))
-  await screen.findByRole('option', { name: 'USB' })
-  await user.selectOptions(screen.getByRole('combobox', { name: 'Pilih kamera' }), 'usb')
+  await user.click(await screen.findByRole('combobox', { name: 'Pilih kamera' }))
+  await user.click(await screen.findByRole('option', { name: 'USB' }))
   await waitFor(() => expect(getUserMedia).toHaveBeenCalledTimes(3))
   expect(track.stop).toHaveBeenCalledOnce()
   track.dispatchEvent(new Event('ended'))
@@ -79,14 +83,16 @@ test.each(['gagal', 'kosong'])(
     const { track, user, enumerateDevices, getUserMedia } = setup()
     if (result === 'gagal') enumerateDevices.mockRejectedValue(new Error('Daftar dibatasi'))
     else enumerateDevices.mockResolvedValue([])
-    const picker = () => screen.findByRole<HTMLSelectElement>('combobox', { name: 'Pilih kamera' })
+    const picker = () => screen.findByRole('combobox', { name: 'Pilih kamera' })
     render(<Studio id="strip" />)
-    expect((await picker()).value).toBe('user')
+    expect((await picker()).textContent).toBe('Kamera depan')
     vi.spyOn(track, 'getSettings').mockReturnValueOnce({ facingMode: 'environment', deviceId: 'rear' })
-    await user.selectOptions(await picker(), 'environment')
-    expect((await picker()).value).toBe('environment')
-    await user.selectOptions(await picker(), 'user')
-    expect((await picker()).value).toBe('user')
+    await user.click(await picker())
+    await user.click(await screen.findByRole('option', { name: 'Kamera belakang' }))
+    expect((await picker()).textContent).toBe('Kamera belakang')
+    await user.click(await picker())
+    await user.click(await screen.findByRole('option', { name: 'Kamera depan' }))
+    expect((await picker()).textContent).toBe('Kamera depan')
     expect(getUserMedia.mock.calls.map(([options]) => options.video.facingMode.ideal)).toEqual([
       'user',
       'environment',

@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test'
 import { catalog } from '../src/print/catalog'
 import { layout } from '../src/print/layout'
-import { png, gallery } from './media'
+import { chooseOption, png, gallery } from './media'
 
 test('semua overlay memiliki ukuran cetak dan pusat slot transparan', async ({ page }) => {
   await page.goto('/')
@@ -41,7 +41,7 @@ test('cari dan persempit koleksi, lalu simpan dua salinan enam slot', async ({ p
   await click('Mulai foto')
   await expect(page.locator('.design')).toHaveCount(catalog.length)
   await click('Fantasi')
-  await page.getByLabel('Jumlah slot').selectOption('6')
+  await chooseOption(page, 'Jumlah slot', '6 slot')
   await page.getByLabel('Cari bingkai').fill('orbit')
   await expect(page.locator('.design')).toHaveCount(1)
   await click('Favorit Soft Orbit 6 slot')
@@ -57,15 +57,13 @@ test('cari dan persempit koleksi, lalu simpan dua salinan enam slot', async ({ p
     ctx.fillRect(0, 0, c.width, c.height)
     return c.toDataURL().split(',')[1]
   })
-  await page
-    .locator('.frame-dialog input')
-    .setInputFiles(
-      [1, 2, 3].map((i) => ({
-        name: i + '.png',
-        mimeType: 'image/png',
-        buffer: Buffer.from(photo, 'base64'),
-      })),
-    )
+  await page.locator('.frame-dialog input').setInputFiles(
+    [1, 2, 3].map((i) => ({
+      name: i + '.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from(photo, 'base64'),
+    })),
+  )
   await expect(page.locator('.arrange .filled')).toHaveCount(6)
   await click('Lanjut ke editor')
   await click('Simpan foto')

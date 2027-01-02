@@ -16,6 +16,7 @@
     "@fontsource-variable/fraunces": "^6.0.3",
     "@fontsource-variable/nunito": "^6.0.2",
     "@fontsource/caveat": "^6.0.2",
+    "@radix-ui/react-select": "^2.5.3",
     "konva": "^10.14.0",
     "lucide-react": "^1.97.0",
     "motion": "^15.0.4",
