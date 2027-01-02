@@ -258,6 +258,12 @@ export function Studio({
             muted
             style={{ transform: mirror ? 'scaleX(-1)' : undefined }}
           />
+          {status === 'live' && slot.mask && (
+            <svg className="crop-guide" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden>
+              <path d={'M0 0H1V1H0Z ' + slot.mask} fillRule="evenodd" fill="#21141bb5" />
+              <path d={slot.mask} fill="none" stroke="white" strokeWidth=".006" />
+            </svg>
+          )}
           {status !== 'live' && <CameraNotice status={status} />}
           {running && (
             <span className="countdown" role="timer">

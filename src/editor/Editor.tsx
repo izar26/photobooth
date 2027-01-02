@@ -1,3 +1,4 @@
+import { paperClass } from '../print/layout'
 import { Result } from '../print/Result'
 import { Tools } from './Tools'
 import { useRef, useState } from 'react'
@@ -39,7 +40,7 @@ export default function Editor({
   return (
     <main className={decorating ? 'editor decorating' : 'editor'}>
       <h1>{decorating ? 'Hias fotomu' : 'Hasil fotomu'}</h1>
-      <div className={'paper-area ' + layout}>
+      <div className={'paper-area ' + paperClass(layout)}>
         <div className="printer">
           <div />
         </div>

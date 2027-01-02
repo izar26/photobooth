@@ -1,3 +1,4 @@
+import { collection } from './collection'
 import { frames, type Frame } from './frames'
 import { layout, type Layout, type Geometry, type Pair } from './layout'
 import type { Photo } from '../session/store'
@@ -48,6 +49,7 @@ export const catalog = [
   template('lilac', 'strip', 'Manis'),
   template('mono', 'sheet', 'Minimalis'),
   template('cherry', 'sheet', 'Manis'),
+  ...collection.map(([id, , format, category]) => template(id, format, category)),
 ]
 export function remainingGroups(template: Template, slots: (Photo | null)[]) {
   return template.groups.map((g) => g.filter((i) => !slots[i])).filter((g) => g.length > 0)

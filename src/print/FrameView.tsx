@@ -2,7 +2,7 @@ import type { Crop, Edits } from '../editor/model'
 import { useId, useEffect, useState } from 'react'
 import { Plus } from 'lucide-react'
 import { type Template } from './catalog'
-import { layout } from './layout'
+import { layout, paperClass } from './layout'
 import type { Photo } from '../session/store'
 import './frame-view.css'
 
@@ -51,15 +51,16 @@ type Props = {
   edits?: Edits
   highlight?: number[]
   select?: (i: number) => void
+  lazy?: boolean
 }
-export function FrameView({ template, slots, edits, highlight = [], select }: Props) {
+export function FrameView({ template, slots, edits, highlight = [], select, lazy }: Props) {
   const { theme, format, groups } = template
   const custom = useUrl(edits?.custom)
   const geo = layout(format),
     uid = useId().replace(/:/g, '')
   return (
     <div
-      className={'frame-view ' + format}
+      className={'frame-view ' + paperClass(format)}
       style={{
         backgroundColor: edits?.paper ?? theme.paper,
         backgroundImage: !custom && theme.background ? 'url(' + theme.background + ')' : undefined,
@@ -144,6 +145,7 @@ export function FrameView({ template, slots, edits, highlight = [], select }: Pr
         src={custom ?? theme.art[format]}
         style={{ zIndex: 1 + Math.max(...geo.slots.map((s) => s.z)) }}
         className="frame-overlay"
+        loading={lazy ? 'lazy' : 'eager'}
         alt=""
       />
     </div>

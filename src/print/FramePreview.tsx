@@ -103,7 +103,10 @@ export function FramePreview({
         ) : (
           <>
             <h2>{t.name}</h2>
-            <div className={'frame-sample sample-' + t.theme.id}>
+            <div
+              className={'frame-sample sample-' + t.theme.id}
+              style={{ backgroundColor: t.theme.accent && t.theme.accent + '26' }}
+            >
               <FrameView template={t} slots={resume ? state.slots : transferred} edits={state?.edits} />
             </div>
             {!!pairs.length && (

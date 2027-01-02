@@ -1,6 +1,8 @@
 # klik! · Photobooth personal
 
-Tekan **Mulai foto** dan pilih salah satu dari sembilan bingkai. Pratinjau muncul sebelum izin kamera diminta. Simpan bingkai favorit lewat ikon hati. Jika desain memiliki pasangan, pilih **Berbeda** atau **Foto sama**. Sweet Days mengisi lima slot dalam tiga jepretan saat dipasangkan. With Love memakai satu foto.
+Tekan **Mulai foto** untuk menjelajahi 60 pilihan bingkai. Ketik nama seperti *Ballet Club* atau *Midnight Express*, pilih kategori atau saring berdasarkan jumlah slot. Katalog berisi 57 tema. Lilac Doodle, Studio Mono, dan Cherry Note masing-masing tersedia dalam dua format.
+
+Pratinjau muncul sebelum izin kamera diminta. Simpan bingkai favorit lewat ikon hati. Jika desain memiliki pasangan, pilih **Berbeda** atau **Foto sama**. Sweet Days mengisi lima slot dalam tiga jepretan saat dipasangkan. With Love memakai satu foto.
 
 Dari pratinjau, tekan **Pilih dari galeri** untuk langsung mengisi bingkai tanpa izin kamera. Jika jumlah foto kurang, pilih slot kosong di **Cek fotomu**. Tekan **Salin** untuk memakai ulang foto sesi, **Galeri** untuk menambahkan gambar, atau **Lanjut foto** untuk membuka kamera.
 
@@ -20,6 +22,8 @@ Gunakan Node.js 24 dan npm dari direktori yang berisi package.json.
 npm ci
 npm run dev
 ```
+
+Perintah dev, build dan test membuat 51 ilustrasi SVG secara otomatis. Gunakan `npm run frames` untuk memperbarui ilustrasi saat server lokal aktif. Font dekoratif diproses oleh Node saat build. Pratinjau dan PNG memakai SVG yang sama.
 
 Buka URL localhost yang dicetak Vite. Kamera membutuhkan HTTPS atau localhost. Untuk build statis jalankan `npm run build` lalu `npm run preview`. Sajikan isi dist dari root situs. Membuka index.html lewat file manager tidak menjalankan aplikasi dengan benar.
 

@@ -94,9 +94,15 @@ export async function paper(doc: Composition) {
     await document.fonts.load('800 28px Nunito')
     ctx.font = '800 28px Nunito'
     ctx.textAlign = 'center'
-    ctx.fillStyle = '#39231d'
+    // Separate the date from printed rules and patterns on the illustrated stock.
+    if (frame.dateInk && !e.custom && doc.layout !== 'ticket') {
+      const labelWidth = ctx.measureText(e.date).width + 24
+      ctx.fillStyle = e.paper
+      ctx.fillRect((width - labelWidth) / 2, height - 51, labelWidth, 35)
+    }
+    ctx.fillStyle = e.custom ? '#39231d' : (frame.dateInk ?? '#39231d')
     if (doc.layout === 'ticket' && !e.custom) {
-      for (const x of [305, 895]) ctx.fillText(e.date, x, 1718)
+      for (const x of [305, 895]) ctx.fillText(e.date, x, 1712)
     } else ctx.fillText(e.date, width / 2, height - 26)
   }
   return out

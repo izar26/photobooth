@@ -26,6 +26,12 @@ Node 24, Vite, Vitest dan Playwright di Linux. Untuk WebKit pada komputer Cloud 
 - Chromium dan WebKit memeriksa proporsi pratinjau serta posisi tombol **Selesai foto** pada layar tegak 320 × 640 dan 390 × 844 serta mendatar 667 × 375 dan 844 × 390.
 - Pada alur Sweet Days di Chromium, tombol **Lanjut ke editor** dan **Simpan foto** terlihat tanpa menggulir pada 320 × 640, 375 × 667, 390 × 844, 768 × 1024 dan 1440 × 900 saat panel hiasan ditutup.
 
+## Koleksi 60 bingkai
+
+- Setiap entri diuji untuk ID dan lapisan SVG unik, ukuran, koordinat slot dan urutan foto. Pratinjau katalog memakai foto contoh lokal.
+- Pengujian di `e2e/koleksi.spec.ts` memuat setiap lapisan di kanvas browser, membaca ukuran, dan memeriksa transparansi di pusat setiap slot. Ini melengkapi pemeriksaan visual karena teks dan ornamen boleh sedikit melewati tepi foto.
+- Pengujian pencarian, kategori, jumlah slot, dan favorit memakai Soft Orbit. Tiga gambar mengisi enam slot berpasangan. Ekspor dua lembar menghasilkan lebar 2400 piksel. Strip Strawberry Milk diuji pada 600 × 1800 piksel.
+
 ## Masih perlu pengujian fisik
 Perangkat uji tidak memiliki kamera fisik. Cek izin dan perpindahan kamera Safari iPhone serta Chrome Android, cabut webcam USB ketika menghitung mundur di laptop, dengarkan volume delapan jepretan, dan uji berbagi ke galeri tujuan. Tes WebKit Linux tidak mewakili seluruh perilaku Safari iOS.
 

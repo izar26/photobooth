@@ -1,3 +1,4 @@
+import { collection } from './collection'
 import { owners } from './geometry'
 import { layout, type Layout } from './layout'
 import { artwork, stickers, ticketArt, postcardArt, ribbonArt } from './art'
@@ -7,6 +8,8 @@ export type Frame = {
   paper: string
   preview: string
   background?: string
+  accent?: string
+  dateInk?: string
   art: Partial<Record<Layout, string>>
 }
 export const frames: Frame[] = [
@@ -89,3 +92,24 @@ frames.push(
     art: { mixed: ribbonArt() },
   },
 )
+
+for (const [id, name, format, category, paper, ink, accent] of collection) {
+  const icon = {
+    Manis: 'cherry',
+    Minimalis: 'star',
+    Romantis: 'bow',
+    Vintage: 'star',
+    Bunga: 'flower',
+    Fantasi: 'star',
+    Pop: 'smile',
+  }[category]
+  frames.push({
+    id,
+    name,
+    paper,
+    accent,
+    preview: stickers[icon],
+    dateInk: id === 'amour' || id === 'lucky' ? paper : ink,
+    art: { [format]: '/frames/' + id + '.svg' },
+  })
+}

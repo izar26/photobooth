@@ -6,10 +6,11 @@
     "node": "24.x"
   },
   "scripts": {
-    "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "frames": "node artwork/build.mjs",
+    "dev": "npm run frames && vite",
+    "build": "npm run frames && tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "npm run frames && vitest run"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "^6.0.3",
@@ -24,6 +25,20 @@
     "zustand": "^5.1.1"
   },
   "devDependencies": {
+    "@fontsource/archivo-black": "^6.0.1",
+    "@fontsource/bagel-fat-one": "^6.0.1",
+    "@fontsource/barlow-condensed": "^6.0.3",
+    "@fontsource/black-han-sans": "^6.0.1",
+    "@fontsource/bodoni-moda": "^6.0.2",
+    "@fontsource/dm-serif-display": "^6.0.1",
+    "@fontsource/great-vibes": "^6.0.4",
+    "@fontsource/limelight": "^6.0.0",
+    "@fontsource/lobster": "^6.0.3",
+    "@fontsource/pacifico": "^6.0.2",
+    "@fontsource/press-start-2p": "^6.0.1",
+    "@fontsource/space-mono": "^6.0.2",
+    "@fontsource/special-elite": "^6.0.0",
+    "@fontsource/unifrakturmaguntia": "^6.0.0",
     "@playwright/test": "^1.66.1",
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/jest-dom": "^8.0.0",
@@ -34,6 +49,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
+    "fontkit": "^3.1.1",
     "jsdom": "^31.3.0",
     "pngjs": "^7.0.0",
     "tailwindcss": "^4.3.5",
