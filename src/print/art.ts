@@ -1,3 +1,4 @@
+import { stickerNames } from '../editor/packs'
 import { layout, type Layout } from './layout'
 
 const ink = '#583325'
@@ -25,6 +26,7 @@ function stamp(key: keyof typeof shapes, x: number, y: number, angle = 0, k = 1)
 export const stickers = Object.fromEntries(
   Object.keys(shapes).map((k) => [k, svg(120, 120, stamp(k as keyof typeof shapes, 60, 60))]),
 )
+for (const key of Object.keys(stickerNames)) stickers[key] ??= '/stickers/' + key + '.svg'
 export function artwork(theme: string, id: Layout) {
   const { width: w, height: h, slots } = layout(id),
     mid = w / 2

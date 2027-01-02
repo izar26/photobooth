@@ -49,6 +49,7 @@ test('mixed tiga jepretan, pisah, batal sambung, sambung dan undo', async ({ pag
   await expect(b('Sinkronkan salinan')).toHaveCount(0)
   await b('Lanjut ke editor').click()
   await b('Hias').click()
+  await b('Per foto').click()
   await chooseOption(page, 'Efek foto ini', 'Hangat')
   await chooseOption(page, 'Pose', 'Foto 2')
   await expect(page.getByRole('combobox', { name: 'Efek foto ini' })).toHaveText('Hangat')

@@ -1,3 +1,4 @@
+import './stickers.mjs'
 import { writeFileSync, mkdirSync } from 'node:fs'
 import { layout } from '../src/print/layout.ts'
 import { collection } from '../src/print/collection.ts'

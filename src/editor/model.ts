@@ -1,10 +1,17 @@
+import type { Filter } from './filters'
 import type { Layout, Rect } from '../print/layout'
 import type { Photo } from '../session/store'
 export type Crop = { zoom: number; u: number; v: number }
 export type Art = { id: string; x: number; y: number; angle: number; scale: number } & (
   | { kind: 'sticker'; key: string }
-  | { kind: 'text'; value: string; font: string; color: string }
-  | { kind: 'line'; points: number[]; color: string; width: number }
+  | { kind: 'text'; value: string; font: string; color: string; outline?: boolean }
+  | {
+      kind: 'line'
+      points: number[]
+      color: string
+      width: number
+      brush?: 'Pena' | 'Stabilo' | 'Titik'
+    }
 )
 export type Edits = {
   frameId: string
@@ -13,7 +20,7 @@ export type Edits = {
   date: string
   crops: Record<string, Crop>
   filters: Record<string, Edits['filter'] | undefined>
-  filter: 'Asli' | 'Hangat' | 'Hitam Putih'
+  filter: Filter
   art: Art[]
 }
 export type Composition = { layout: Layout; photos: Photo[]; edits: Edits }

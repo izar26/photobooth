@@ -1,3 +1,4 @@
+import { matrix } from '../editor/filters'
 import type { Crop, Edits } from '../editor/model'
 import { useId, useEffect, useState } from 'react'
 import { Plus } from 'lucide-react'
@@ -6,7 +7,7 @@ import { layout, paperClass } from './layout'
 import type { Photo } from '../session/store'
 import './frame-view.css'
 
-function useUrl(source?: Blob | null) {
+export function useUrl(source?: Blob | null) {
   const [url, setUrl] = useState<string>()
   useEffect(() => {
     if (!source) {
@@ -29,19 +30,42 @@ export function Thumb({
   filter?: Edits['filter']
 }) {
   const url = useUrl(source)
+  return <FilteredImage src={url} crop={crop} filter={filter} />
+}
+export function FilteredImage({
+  src,
+  crop,
+  filter,
+}: {
+  src?: string
+  crop?: Crop
+  filter?: Edits['filter']
+}) {
+  const id = useId()
+  const tinted = filter && filter !== 'Asli'
   const point = (crop?.u ?? 0.5) * 100 + '% ' + (crop?.v ?? 0.5) * 100 + '%'
   return (
-    <img
-      src={url}
-      alt=""
-      style={{
-        objectPosition: point,
-        transformOrigin: point,
-        transform: 'scale(' + (crop?.zoom ?? 1) + ')',
-        filter:
-          filter === 'Hitam Putih' ? 'grayscale(1)' : filter === 'Hangat' ? 'sepia(.2)' : undefined,
-      }}
-    />
+    <>
+      {tinted && (
+        <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden>
+          <defs>
+            <filter id={id} colorInterpolationFilters="sRGB">
+              <feColorMatrix type="matrix" values={matrix(filter)} />
+            </filter>
+          </defs>
+        </svg>
+      )}
+      <img
+        src={src}
+        alt=""
+        style={{
+          objectPosition: point,
+          transformOrigin: point,
+          transform: 'scale(' + (crop?.zoom ?? 1) + ')',
+          filter: tinted ? 'url(#' + id + ')' : undefined,
+        }}
+      />
+    </>
   )
 }
 

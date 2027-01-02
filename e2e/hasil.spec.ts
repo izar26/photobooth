@@ -1,7 +1,7 @@
 import { PNG } from 'pngjs'
 import { readFile } from 'node:fs/promises'
 import { test, expect } from '@playwright/test'
-import { chooseOption, gallery, png } from './media'
+import { gallery, png } from './media'
 for (const n of [4, 8])
   test('galeri dan bingkai ' + n, async ({ page, baseURL }, info) => {
     const outbound: string[] = []
@@ -71,7 +71,7 @@ for (const n of [4, 8])
     await expect(page.getByText('PNG aktif')).toBeVisible()
     await click('Lilac Doodle')
     await click('Hias')
-    await chooseOption(page, 'Filter', 'Hitam Putih')
+    await click('Hitam Putih')
     await click('Stiker')
     await click('Bunga')
     await click('Geser bawah')
@@ -140,6 +140,7 @@ test('izin ditolak, panduan dan posisi cetak', async ({ page }, info) => {
     .setInputFiles({ name: 'wrong.png', mimeType: 'image/png', buffer: photo })
   await expect(page.getByRole('alert')).toContainText('1200 × 1800')
   await page.getByRole('button', { name: 'Hias', exact: true }).click()
+  await page.getByRole('button', { name: 'Per foto', exact: true }).click()
   await page.getByLabel('Zoom').focus()
   await page.keyboard.press('ArrowRight')
   await page.getByRole('button', { name: 'Geser kiri' }).click()

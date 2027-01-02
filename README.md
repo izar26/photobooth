@@ -12,6 +12,12 @@ Setiap jepretan atau gambar JPEG/PNG dari galeri mengisi slot yang ditandai. Tek
 
 **Ganti bingkai** atau **Coba bingkai lain** menyimpan draf per desain dan mode. Pilih foto sesuai urutan saat beralih ke desain yang lebih kecil. Draf yang pernah dipakai dapat dilanjutkan lengkap dengan hiasan dan riwayatnya. **2 hasil** menyatukan dua salinan seluruh lembar ke satu PNG.
 
+Di **Hias**, pilih **Foto** untuk membandingkan delapan tampilan. Ketuk satu foto pada bingkai untuk mengatur efek dan zoom khusus foto itu. Memilih filter baru di **Semua foto** mengganti efek individual.
+
+**Stiker** punya 48 pilihan dalam empat koleksi. Di **Teks**, pilih contoh gaya untuk mengganti tulisannya. Seret stiker atau teks langsung di atas foto. Gunakan **Pilih hiasan** untuk memilih bagian yang tertutup hiasan lain.
+
+Di **Coret**, pilih pena, stabilo, atau titik. Untuk menghapus satu coretan, pilih **Penghapus** lalu ketuk garisnya. **Urungkan** mengembalikan perubahan terakhir.
+
 Foto dan bingkai pribadi ada di memori tab. Hanya ID favorit yang disimpan di penyimpanan lokal. Mulai sesi baru untuk mengosongkan semua draf dan foto. Simpan hasil sebelum memuat ulang atau menutup halaman. Aplikasi mengunduh aset lokal dari hosting. Berkas foto hanya keluar dari aplikasi jika pengguna memilih tujuan lewat menu berbagi perangkat.
 
 ## Menjalankan proyek

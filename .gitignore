@@ -11,3 +11,4 @@ blob-report/
 
 # Generated locally and for Vercel by npm run frames
 /public/frames/
+/public/stickers/

@@ -1,3 +1,4 @@
+import { tint } from './filters'
 import { layers, slotMatrix, slotPath } from '../print/geometry'
 import { layout } from '../print/layout'
 import { frames } from '../print/frames'
@@ -71,15 +72,8 @@ export async function paper(doc: Composition) {
       local = tile.getContext('2d')!
     local.drawImage(image, r.x, r.y, r.w, r.h)
     if (filter !== 'Asli') {
-      const pixels = local.getImageData(0, 0, slot.w, slot.h),
-        a = pixels.data
-      for (let j = 0; j < a.length; j += 4) {
-        if (filter === 'Hangat') {
-          a[j] = a[j] * 1.05 + 5
-          a[j + 1] += 2
-          a[j + 2] *= 0.91
-        } else a[j] = a[j + 1] = a[j + 2] = a[j] * 0.299 + a[j + 1] * 0.587 + a[j + 2] * 0.114
-      }
+      const pixels = local.getImageData(0, 0, slot.w, slot.h)
+      tint(pixels.data, filter)
       local.putImageData(pixels, 0, 0)
     }
     ctx.save()

@@ -11,6 +11,22 @@ export function Scene({ doc }: { doc: Composition }) {
   const [base, setBase] = useState<HTMLCanvasElement>()
   const [images, setImages] = useState<Record<string, HTMLImageElement>>({})
   const [error, setError] = useState(false)
+  const [fontRevision, refreshFonts] = useState(0)
+  const fonts = [...new Set(doc.edits.art.flatMap((a) => (a.kind === 'text' ? [a.font] : [])))].join(',')
+  useEffect(() => {
+    if (!fonts) return
+    let active = true
+    Promise.all(fonts.split(',').map((font) => document.fonts.load('bold 54px ' + font)))
+      .then(() => {
+        if (active) refreshFonts((n) => n + 1)
+      })
+      .catch(() => {
+        if (active) setError(true)
+      })
+    return () => {
+      active = false
+    }
+  }, [fonts])
   const { art, ...options } = doc.edits
   const photoIds = doc.photos.map((p) => p.id).join(',')
   const paperKey = JSON.stringify(options)
@@ -65,7 +81,7 @@ export function Scene({ doc }: { doc: Composition }) {
           scaleY={scale}
           listening={false}
         >
-          <SheetLayer base={base} images={images} doc={doc} />
+          <SheetLayer key={fontRevision} base={base} images={images} doc={doc} />
         </Stage>
       )}
     </div>
@@ -108,6 +124,8 @@ export function SheetLayer({
               points={a.points}
               stroke={a.color}
               strokeWidth={a.width}
+              opacity={a.brush === 'Stabilo' ? 0.42 : 1}
+              dash={a.brush === 'Titik' ? [0.1, a.width * 1.8] : undefined}
               lineCap="round"
               lineJoin="round"
             />
@@ -115,7 +133,10 @@ export function SheetLayer({
         // Keep the entire label in the text box. Scale the font to fit longer strings.
         const ctx = measure()
         ctx.font = 'bold 54px ' + a.font
-        const size = Math.min(54, (54 * (width - 48)) / Math.max(1, ctx.measureText(a.value).width))
+        const size = Math.min(
+          54,
+          (54 * (width - 48)) / Math.max(1, a.scale) / Math.max(1, ctx.measureText(a.value).width),
+        )
         return (
           <Text
             key={a.id}
@@ -124,6 +145,11 @@ export function SheetLayer({
             fontFamily={a.font}
             fontStyle="bold"
             fontSize={size}
+            stroke={
+              a.outline ? (a.color.toLowerCase() === '#ffffff' ? '#452f2a' : '#fffaf3') : undefined
+            }
+            strokeWidth={a.outline ? size * 0.17 : 0}
+            fillAfterStrokeEnabled
             fill={a.color}
             align="center"
             width={width}
